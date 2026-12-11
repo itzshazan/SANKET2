@@ -58,6 +58,9 @@ export default function RecentHistoryPanel({ district }) {
 
       {loading && !series && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Loading…</div>}
       {series?.status === 'unavailable' && <div style={{ fontSize: 12, color: 'var(--hazard-danger)' }}>Unavailable: {series.reason}</div>}
+      {series?.note && series.status !== 'unavailable' && (
+        <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginBottom: 8 }}>{series.note}</div>
+      )}
 
       {series && series.status !== 'unavailable' && (
         <div className="grid stack-sm" style={{ gridTemplateColumns: '1.3fr 1fr 1fr', gap: 12 }}>
@@ -73,7 +76,9 @@ export default function RecentHistoryPanel({ district }) {
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: 10 }} />
                   <Bar isAnimationActive={false} yAxisId="l" dataKey="rain_mm" name="Daily rain (mm)" fill="#028C74" />
-                  <Line isAnimationActive={false} yAxisId="r" dataKey="max_hourly_mm" name="Max hourly (mm/h)" stroke="#FA5D00" dot={false} />
+                  {series.interval_hours === 3
+                    ? <Line isAnimationActive={false} yAxisId="r" dataKey="max_3h_mm" name="Max 3-hour (mm)" stroke="#FA5D00" dot={false} />
+                    : <Line isAnimationActive={false} yAxisId="r" dataKey="max_hourly_mm" name="Max hourly (mm/h)" stroke="#FA5D00" dot={false} />}
                 </ComposedChart>
               </ResponsiveContainer>
             </div>

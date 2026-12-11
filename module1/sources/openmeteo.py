@@ -35,6 +35,19 @@ _forecast_cooldown_until = 0.0
 _forecast_limit_message = None
 
 
+def _relay() -> Tuple[str, Dict[str, str]]:
+    """Optional Cloudflare Worker relay (deploy/cloudflare-worker/openmeteo-relay.js): Open-Meteo then counts
+    the free limit for our Cloudflare account instead of the cloud host's shared IP address."""
+    base = os.getenv("OPEN_METEO_RELAY_URL", "").strip().rstrip("/")
+    key = os.getenv("OPEN_METEO_RELAY_KEY", "").strip()
+    return (base, {"X-Relay-Key": key}) if base and key else ("", {})
+
+
+def _url(path: str, direct: str) -> Tuple[str, Dict[str, str]]:
+    base, headers = _relay()
+    return (f"{base}{path}", headers) if base else (direct, {})
+
+
 def forecast_uses_key() -> bool:
     return bool(os.getenv("OPEN_METEO_API_KEY", "").strip())
 
@@ -57,14 +70,14 @@ def _retry_seconds(exc: SourceError) -> float:
 def _forecast(params: dict, timeout: float) -> Any:
     global _forecast_cooldown_until, _forecast_limit_message
     api_key = os.getenv("OPEN_METEO_API_KEY", "").strip()
-    url = CUSTOMER_FORECAST_URL if api_key else FORECAST_URL
+    url, headers = (CUSTOMER_FORECAST_URL, {}) if api_key else _url("/v1/forecast", FORECAST_URL)
     if api_key:
         params = {**params, "apikey": api_key}
     with _forecast_lock:
         if time.monotonic() < _forecast_cooldown_until:
             raise SourceError(_forecast_limit_message, status=429)
         try:
-            return get_json(f"{url}?{urllib.parse.urlencode(params)}", timeout=timeout)
+            return get_json(f"{url}?{urllib.parse.urlencode(params)}", timeout=timeout, headers=headers)
         except SourceError as exc:
             if exc.status == 429:
                 _forecast_limit_message = "Open-Meteo forecast request limit reached (HTTP 429)."
@@ -140,7 +153,8 @@ def fetch_era5_hourly(lat: float, lon: float, start: str, end: str, timeout: flo
         "hourly": "precipitation,soil_moisture_7_to_28cm,soil_moisture_28_to_100cm,temperature_2m,wind_speed_10m",
         "models": "era5", "timezone": "Asia/Kolkata",
     }
-    r = get_json(f"{ARCHIVE_URL}?{urllib.parse.urlencode(params)}", timeout=timeout)
+    url, headers = _url("/v1/archive", ARCHIVE_URL)
+    r = get_json(f"{url}?{urllib.parse.urlencode(params)}", timeout=timeout, headers=headers)
     if "hourly" not in r:
         raise SourceError(f"Open-Meteo archive error: {r.get('reason', 'no hourly data')}")
     return {"hourly": r["hourly"], "timezone": "Asia/Kolkata", "source": ERA5_SOURCE,
@@ -150,5 +164,6 @@ def fetch_era5_hourly(lat: float, lon: float, start: str, end: str, timeout: flo
 def elevation_points(points: Sequence[Tuple[float, float]], timeout: float = 10.0) -> List[float]:
     params = {"latitude": ",".join(f"{p[0]:.4f}" for p in points),
               "longitude": ",".join(f"{p[1]:.4f}" for p in points)}
-    r = get_json(f"https://api.open-meteo.com/v1/elevation?{urllib.parse.urlencode(params)}", timeout=timeout)
+    url, headers = _url("/v1/elevation", "https://api.open-meteo.com/v1/elevation")
+    r = get_json(f"{url}?{urllib.parse.urlencode(params)}", timeout=timeout, headers=headers)
     return [float(e) for e in r.get("elevation", [])]

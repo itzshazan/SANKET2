@@ -79,8 +79,9 @@ After deployment, check `/api/v1/module1/road-blockage/model` on Render for
 sample photos on Road Blockage. The compact model has its own validation results.
 
 The free Open-Meteo forecast API has a request quota. SANKET reuses readings for the latest
-completed hour and backs off after a quota response. Live Monitor and Overview then read native
-three-hour ECMWF samples through [Open-Meteo on AWS Open Data](https://registry.opendata.aws/open-meteo/)
+completed hour and backs off after a quota response. The quota is counted per IP address, and a
+cloud host's outgoing address is shared with other apps, so on Render it can run out early. Live
+Monitor, Overview and the "Last N days" panel then read native three-hour ECMWF samples through [Open-Meteo on AWS Open Data](https://registry.opendata.aws/open-meteo/)
 (CC BY 4.0, nearest grid cell). This keeps the longer rain windows, soil moisture, temperature and
 wind available. One-hour rainfall requires the primary hourly feed. Confidence on the backup
 feed uses the rain and soil model trained on aligned rain windows and soil moisture.
@@ -88,6 +89,27 @@ Its model card is returned by `/api/v1/module1/model` and the trained files ship
 If you already have an Open-Meteo subscription,
 set `OPEN_METEO_API_KEY` in Render to use the dedicated forecast endpoint. During an outage the site
 shows the last real readings as stale when available.
+
+**Open-Meteo relay (free, recommended on Render).** Open-Meteo counts requests that come through a
+Cloudflare Worker per Cloudflare account instead of per IP address, so a small free Worker gives SANKET
+its own allowance (10,000 calls a day; SANKET uses about 2,500) with full hourly data. The Workers free
+plan needs no card.
+
+1. Sign up at https://dash.cloudflare.com (free) → **Workers & Pages** → **Create** → start from
+   *Hello World* → name it `sanket-weather` → **Deploy**.
+2. **Edit code** → replace everything with `deploy/cloudflare-worker/openmeteo-relay.js` → **Deploy**.
+3. Make a secret key: `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+   In the Worker: **Settings** → **Variables and Secrets** → **Add** → type **Secret**, name `RELAY_KEY`,
+   value = that key → **Deploy**.
+4. Render → your service → **Environment** → add
+   `OPEN_METEO_RELAY_URL` = `https://sanket-weather.<your-subdomain>.workers.dev` (shown on the Worker page) and
+   `OPEN_METEO_RELAY_KEY` = the same key → save (Render redeploys).
+5. Check: opening `https://sanket-weather.<your-subdomain>.workers.dev/v1/forecast` in a browser says
+   **Forbidden** (good: only SANKET has the key). On Render,
+   `/api/v1/module1/districts-live` should show `"interval_hours": 1` for districts (hourly data again).
+
+The relay forwards only Open-Meteo's forecast, archive and elevation services. Without the two Render
+variables SANKET calls Open-Meteo directly, as before. An `OPEN_METEO_API_KEY` (paid) takes priority.
 
 **Keep the API awake (free plan).** Render stops a free instance after 15 minutes without requests, and starting it
 again takes about a minute. The website waits through this by itself (it shows "Starting the server · 23 s" and then

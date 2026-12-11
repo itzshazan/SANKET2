@@ -406,3 +406,86 @@ def test_admin_overview_counts_users_and_live_feeds(monkeypatch):
     body = r.json()
     assert body["users"]["by_status"]["pending"] == 1 and body["users"]["active_by_role"]["admin"] == 1
     assert body["system"]["weather_status"] == {"live": 1, "stale": 1}
+
+
+def test_recent_series_uses_public_archive_when_open_meteo_is_over_its_limit(monkeypatch):
+    """The 'Last N days' panel: a 429 from Open-Meteo falls back to the AWS copy (3-hour steps), not 'unavailable'."""
+    from datetime import datetime, timedelta, timezone
+    from module1.monitoring import analytics
+    from module1.sources import ifs_open_data, openmeteo
+
+    def limited(lat, lon, days, timeout=15.0):
+        raise SourceError("Open-Meteo forecast request limit reached (HTTP 429).", status=429)
+
+    archive_calls = []
+
+    def archive(points, hours=240):
+        archive_calls.append(hours)
+        end = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+        end -= timedelta(hours=end.hour % 3)
+        n = hours // 3
+        times = [(end - timedelta(hours=3 * (n - 1 - i))).strftime("%Y-%m-%dT%H:%M") for i in range(n)]
+        return [{"interval_hours": 3, "source": ifs_open_data.SOURCE, "hourly": {
+            "time": times, "precipitation": [1.5] * n,
+            "soil_moisture_7_to_28cm": [0.3] * n, "soil_moisture_28_to_100cm": [0.35] * n}}]
+
+    monkeypatch.setattr(openmeteo, "fetch_recent_days", limited)
+    monkeypatch.setattr(ifs_open_data, "fetch_live", archive)
+    s = analytics.recent_series(30.41, 79.32, "Uttarakhand", 14)
+    assert s["status"] == "live" and s["interval_hours"] == 3 and "AWS" in s["note"]
+    assert archive_calls == [(14 + analytics.LOOKBACK_EXTRA_DAYS) * 24]
+    assert len(s["daily"]) == 15
+    full_day = s["daily"][5]                              # a whole IST day: 8 steps of 1.5 mm
+    assert full_day["rain_mm"] == 12.0 and full_day["max_3h_mm"] == 1.5 and full_day["hours"] == 24
+    assert "max_hourly_mm" not in full_day                # no hourly peak is claimed from 3-hour data
+    assert full_day["max_ratio"] is not None
+
+
+def test_recent_series_reuses_a_fresh_result_instead_of_asking_again(monkeypatch):
+    from datetime import datetime, timedelta
+    from module1.monitoring import analytics
+    from module1.sources import openmeteo
+
+    calls = []
+
+    def feed(lat, lon, days, timeout=15.0):
+        calls.append(days)
+        start = datetime.now().replace(minute=0, second=0, microsecond=0) - timedelta(hours=days * 24 - 1)
+        times = [(start + timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M") for i in range(days * 24)]
+        return {"hourly": {"time": times, "precipitation": [0.5] * len(times),
+                           "soil_moisture_7_to_28cm": [0.3] * len(times), "soil_moisture_28_to_100cm": [0.35] * len(times)},
+                "timezone": "Asia/Kolkata", "source": openmeteo.LIVE_SOURCE}
+
+    monkeypatch.setattr(openmeteo, "fetch_recent_days", feed)
+    first = analytics.recent_series(11.61, 76.08, "Kerala", 7)
+    second = analytics.recent_series(11.61, 76.08, "Kerala", 7)
+    assert calls == [7 + analytics.LOOKBACK_EXTRA_DAYS]   # one request to Open-Meteo for both
+    assert first["status"] == second["status"] == "live" and first["interval_hours"] == 1
+    assert second["daily"] == first["daily"] and "max_hourly_mm" in first["daily"][3]
+
+
+def test_open_meteo_requests_go_through_the_cloudflare_relay_when_configured(monkeypatch):
+    from module1.sources import openmeteo
+    seen = []
+
+    def fake_get_json(url, timeout=20.0, headers=None):
+        seen.append((url.split("?")[0], dict(headers or {})))
+        return {"hourly": {"time": [], "precipitation": []}, "elevation": [100.0]}
+
+    monkeypatch.setattr(openmeteo, "get_json", fake_get_json)
+    monkeypatch.setattr(openmeteo, "_forecast_cooldown_until", 0.0)
+    monkeypatch.delenv("OPEN_METEO_API_KEY", raising=False)
+    monkeypatch.setenv("OPEN_METEO_RELAY_URL", "https://sanket-weather.example.workers.dev/")
+    monkeypatch.setenv("OPEN_METEO_RELAY_KEY", "relay-secret")
+    openmeteo.fetch_recent_days(30.4, 79.3, 3)
+    openmeteo.fetch_era5_hourly(30.4, 79.3, "2024-07-01", "2024-07-02")
+    openmeteo.elevation_points([(30.4, 79.3)])
+    assert [u for u, _ in seen] == ["https://sanket-weather.example.workers.dev/v1/forecast",
+                                     "https://sanket-weather.example.workers.dev/v1/archive",
+                                     "https://sanket-weather.example.workers.dev/v1/elevation"]
+    assert all(h == {"X-Relay-Key": "relay-secret"} for _, h in seen)
+
+    seen.clear()
+    monkeypatch.delenv("OPEN_METEO_RELAY_URL")                  # not configured: straight to Open-Meteo
+    openmeteo.fetch_recent_days(30.4, 79.3, 3)
+    assert seen == [("https://api.open-meteo.com/v1/forecast", {})]

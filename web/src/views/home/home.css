@@ -182,12 +182,14 @@
   display: flex;
   gap: 26px;
 }
-.sn-nav nav button,
-.sn-nav .sn-menu {
+.sn-nav nav button {
   font: 500 0.88rem var(--display);
   color: #3a6149;
 }
-.sn-nav[data-tone='green'] :is(nav button, .sn-menu) {
+.sn-nav nav i {
+  display: none;
+}
+.sn-nav[data-tone='green'] nav button {
   color: var(--ink);
 }
 .sn-nav button:hover,
@@ -1315,29 +1317,125 @@
     padding-inline: 16px;
     gap: 14px;
   }
-  .sn-menu {
+  /* The menu fills the screen behind the bar: large links, with Log in at the bottom within thumb reach. */
+  .sn-home .sn-menu {
+    display: grid;
+    place-items: center;
+    order: 3;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: white;
+    color: var(--ink);
+  }
+  .sn-nav[data-tone='white']:not(.menu-open) .sn-menu {
+    background: var(--mist);
+  }
+  .sn-menu span,
+  .sn-menu span::after {
     display: block;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: translate 0.3s cubic-bezier(0.2, 0.75, 0.25, 1), rotate 0.3s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .sn-menu span {
+    translate: 0 -3.5px;
+  }
+  .sn-menu span::after {
+    content: '';
+    translate: 0 7px;
+  }
+  .menu-open .sn-menu span {
+    translate: 0 0;
+    rotate: 45deg;
+  }
+  .menu-open .sn-menu span::after {
+    translate: 0 0;
+    rotate: -90deg;
+  }
+  .sn-nav.menu-open .sanket-brand {
+    color: var(--brand);
+  }
+  .sn-nav.menu-open .sn-nav-cta {
+    background: var(--brand);
+    color: white;
   }
   .sn-nav nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    padding: 16px;
-    background: white;
-    border-bottom: 1px solid var(--line);
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 84px 20px max(28px, env(safe-area-inset-bottom));
+    background: var(--mist);
+    visibility: hidden;
+    opacity: 0;
+    touch-action: none;
+    transition: opacity 0.25s ease, visibility 0s 0.25s;
   }
-  .sn-nav nav.open {
-    display: grid;
-    gap: 4px;
+  .sn-nav.menu-open nav {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.2s ease;
   }
   .sn-nav nav button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(10px, 2.1svh, 20px) 4px;
+    border-bottom: 1.5px solid #bfe6cd;
+    font: 700 clamp(1.5rem, 4.3svh, 2.2rem)/1.15 var(--display);
+    letter-spacing: -0.035em;
     text-align: left;
-    padding: 11px;
+    opacity: 0;
+    translate: 0 26px;
+  }
+  .sn-nav nav button,
+  .sn-nav[data-tone='green'] nav button {
+    color: var(--ink);
+  }
+  .sn-nav nav button:hover {
+    text-decoration: none;
+  }
+  .sn-nav.menu-open nav button {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 0.35s ease, translate 0.5s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .sn-nav.menu-open nav button:nth-child(2) { transition-delay: 0.05s; }
+  .sn-nav.menu-open nav button:nth-child(3) { transition-delay: 0.1s; }
+  .sn-nav.menu-open nav button:nth-child(4) { transition-delay: 0.15s; }
+  .sn-nav.menu-open nav button:nth-child(5) { transition-delay: 0.2s; }
+  .sn-nav nav i {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: var(--ink);
+    font-size: 19px;
+  }
+  .sn-nav nav button.sn-login,
+  .sn-nav[data-tone='green'] nav button.sn-login {
+    margin-top: auto;
+    padding: 8px 8px 8px 26px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: white;
+    font: 600 1.1rem var(--display);
+    letter-spacing: 0;
   }
   .sn-nav .sn-nav-cta {
-    padding: 9px 14px;
+    padding: 10px 15px;
   }
   .sn-home .sn-poster {
     padding-top: max(75px, 13svh);
@@ -1727,6 +1825,8 @@
   .sn-hero-actions .sn-text {
     display: none;
   }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
   .sn-nav nav {
     gap: 16px;
   }
@@ -1777,19 +1877,15 @@
 }
 @media (max-width: 400px) {
   .sn-nav {
-    padding-inline: 6px;
-    gap: 6px;
+    padding-inline: 8px;
+    gap: 12px;
   }
   .sn-brand .sanket-brand {
     height: 20px;
   }
   .sn-nav .sn-nav-cta {
-    padding: 10px 8px;
-    font-size: 0.8rem;
-    white-space: normal;
-  }
-  .sn-nav .sn-menu {
-    font-size: 0.82rem;
+    padding: 10px 13px;
+    font-size: 0.85rem;
   }
 }
 

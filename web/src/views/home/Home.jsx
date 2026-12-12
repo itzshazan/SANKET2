@@ -24,7 +24,7 @@ function Header({ onDashboard, goTo, signedIn }) {
   }
   return (
     <header
-      className="sn-nav"
+      className={'sn-nav' + (open ? ' menu-open' : '')}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
           setOpen(false);
@@ -35,22 +35,29 @@ function Header({ onDashboard, goTo, signedIn }) {
       <button className="sn-brand" onClick={() => navigate('start')} aria-label="SANKET home">
         <Brand />
       </button>
-      <nav className={open ? 'open' : ''} id="home-menu" aria-label="Homepage">
+      <nav id="home-menu" aria-label="Homepage">
         {links.map(([name, id]) => (
           <button key={id} onClick={() => navigate(id)}>
             {name}
+            <i aria-hidden="true"><ArrowUpRight /></i>
           </button>
         ))}
-        {!signedIn && <button onClick={() => goTo('login')}>Log in</button>}
+        {!signedIn && (
+          <button className="sn-login" onClick={() => goTo('login')}>
+            Log in
+            <i aria-hidden="true"><ArrowUpRight /></i>
+          </button>
+        )}
       </nav>
       <button
         className="sn-menu"
         ref={menuButton}
         aria-expanded={open}
         aria-controls="home-menu"
+        aria-label={open ? 'Close menu' : 'Open menu'}
         onClick={() => setOpen(!open)}
       >
-        {open ? 'Close' : 'Menu'}
+        <span aria-hidden="true" />
       </button>
       <button className="sn-nav-cta" onClick={onDashboard}>
         Open dashboard

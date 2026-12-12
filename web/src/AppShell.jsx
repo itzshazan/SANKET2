@@ -44,11 +44,9 @@ export default function AppShell() {
   const live = useLiveDistricts();
 
   const [language, setLanguage] = useStoredState('sanket-language', 'en');
-  const [theme, setTheme] = useStoredState('sanket-theme', 'light');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const contentRef = useRef(null);
 
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => {                         // new page: close the mobile menu and start at the top
     setSidebarOpen(false);
     contentRef.current?.scrollTo(0, 0);
@@ -64,7 +62,6 @@ export default function AppShell() {
   }, [setParams]);
   // Moving to another page keeps the chosen district unless a new one is given.
   const goTo = useCallback((id, partial) => go(id, { districtId: partial?.districtId ?? districtId }), [go, districtId]);
-  const toggleTheme = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), [setTheme]);
   const signOut = useCallback(async () => {
     navigate('/', { replace: true });
     await auth.signOut();
@@ -76,8 +73,8 @@ export default function AppShell() {
   const commonProps = { role, language: langLabel, selection, selectedDistrict, selectDistrict, goTo };
 
   return (
-    <div className="app-shell">
-      <Sidebar view={view} role={role} districtId={districtId} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+    <div className="app-shell" data-view={view}>
+      <Sidebar role={role} districtId={districtId} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className={`sidebar-backdrop ${sidebarOpen ? 'visible' : ''}`} onClick={() => setSidebarOpen(false)} />
       <div className="main-col">
         <TopBar
@@ -89,20 +86,18 @@ export default function AppShell() {
           onLanguageChange={setLanguage}
           onSearchSelectDistrict={(id) => goTo('monitor', { districtId: id })}
           onMenuClick={() => setSidebarOpen(true)}
-          theme={theme}
-          onToggleTheme={toggleTheme}
         />
-        <div className="content scrollbar-thin" ref={contentRef}>
+        <main className="content scrollbar-thin" ref={contentRef}>
           {!canAccess(view, role) ? <NoAccess role={role} /> : (
             <ErrorBoundary key={view}>
               {ActiveView && (
                 <Suspense fallback={<div style={{ padding: 24, color: 'var(--text-dim)', fontSize: 13 }}>Loading view…</div>}>
-                  <ActiveView {...commonProps} {...(view === 'data-model' ? { theme, onToggleTheme: toggleTheme } : {})} />
+                  <ActiveView {...commonProps} />
                 </Suspense>
               )}
             </ErrorBoundary>
           )}
-        </div>
+        </main>
       </div>
     </div>
   );

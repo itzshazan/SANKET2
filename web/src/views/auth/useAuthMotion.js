@@ -16,8 +16,10 @@ export function useAuthMotion(root, screenKey) {
     if (formItems.length) intro.from(formItems, { y: 12, autoAlpha: 0, duration: 0.6, stagger: 0.045 }, 0.2);
     if (root.current.querySelector('.au-panel')?.getBoundingClientRect().width) {
       intro
-        .from(select('.au-panel-mid > *'), { y: 20, autoAlpha: 0, duration: 0.85, stagger: 0.1 }, 0.12)
-        .from(select('.au-panel-cards'), { y: 24, autoAlpha: 0, duration: 0.9 }, 0.35);
+        .from(select('.au-poster span span'), { yPercent: 101, duration: 0.7, stagger: 0.08 }, 0.05)
+        .from(select('.au-loop path'), { strokeDashoffset: 1, duration: 1.05, ease: 'power2.out', clearProps: 'strokeDashoffset' }, 0)
+        .from(select('.au-print'), { y: 46, autoAlpha: 0, duration: 0.8 }, 0.2)
+        .from(select('.au-live'), { y: 30, autoAlpha: 0, duration: 0.8 }, 0.34);
     }
 
     // Delegation also covers controls introduced by pagination and search.

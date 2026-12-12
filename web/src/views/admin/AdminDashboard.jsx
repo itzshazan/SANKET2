@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { module1Api } from '../../services/module1Api.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
+import { IconClock, IconCheckCircle, IconBuilding, IconUser, IconFileText, IconBell } from '../../components/icons.jsx';
 import KpiCard from '../../components/KpiCard.jsx';
 
 // Admin: approve new accounts, manage roles and districts, read the activity log, check system health.
@@ -90,12 +91,12 @@ export default function AdminDashboard() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div className="grid kpi-row">
-        <KpiCard label="PENDING APPROVAL" value={users ? String(pending.length) : '—'} tone={pending.length ? 'watch' : undefined} />
-        <KpiCard label="ACTIVE USERS" value={ov.users ? String(ov.users.by_status?.active ?? 0) : '—'} />
-        <KpiCard label="DISTRICT OFFICERS" value={ov.users ? String(ov.users.active_by_role?.district_officer ?? 0) : '—'} />
-        <KpiCard label="FIELD OFFICERS" value={ov.users ? String(ov.users.active_by_role?.field_officer ?? 0) : '—'} />
-        <KpiCard label="FIELD REPORTS 24 H" value={ov.records ? String(ov.records.field_reports_24h) : '—'} />
-        <KpiCard label="OPEN INCIDENTS" value={ov.records ? String(ov.records.incidents_open) : '—'} tone={ov.records?.incidents_open ? 'warning' : undefined} />
+        <KpiCard label="Pending approval" icon={IconClock} value={users ? String(pending.length) : '—'} tone={pending.length ? 'watch' : undefined} />
+        <KpiCard label="Active users" icon={IconCheckCircle} value={ov.users ? String(ov.users.by_status?.active ?? 0) : '—'} />
+        <KpiCard label="District officers" icon={IconBuilding} value={ov.users ? String(ov.users.active_by_role?.district_officer ?? 0) : '—'} />
+        <KpiCard label="Field officers" icon={IconUser} value={ov.users ? String(ov.users.active_by_role?.field_officer ?? 0) : '—'} />
+        <KpiCard label="Reports · 24 h" icon={IconFileText} value={ov.records?.field_reports_24h ?? '—'} />
+        <KpiCard label="Open incidents" icon={IconBell} value={ov.records?.incidents_open ?? '—'} tone={ov.records?.incidents_open ? 'warning' : undefined} />
       </div>
 
       {msg && <div className="card" style={{ padding: '8px 14px', fontSize: 12.5 }}>{msg}</div>}
@@ -142,7 +143,7 @@ export default function AdminDashboard() {
           <div className="card-title">Users ({users?.length ?? 0})</div>
           <div style={{ display: 'flex', gap: 6 }}>
             {['all', 'active', 'pending', 'disabled'].map((f) => (
-              <button key={f} className={`btn ${filter === f ? 'primary' : ''}`} style={{ fontSize: 11, padding: '3px 10px', textTransform: 'capitalize' }} onClick={() => setFilter(f)}>{f}</button>
+              <button key={f} className={`btn ${filter === f ? 'primary' : ''}`} aria-pressed={filter === f} style={{ textTransform: 'capitalize' }} onClick={() => setFilter(f)}>{f}</button>
             ))}
           </div>
         </div>

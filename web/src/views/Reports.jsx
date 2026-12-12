@@ -61,9 +61,9 @@ export default function Reports({ selection, selectDistrict }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div className="no-print" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-        <div className="toolbar-wrap" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <select className="select-control" style={{ fontWeight: 700, height: 32 }} value={districtId || ''} onChange={(e) => selectDistrict?.(e.target.value)}>
+      <div className="workspace-toolbar no-print">
+        <div className="toolbar-wrap">
+          <select className="select-control" aria-label="District" value={districtId || ''} onChange={(e) => selectDistrict?.(e.target.value)}>
             {REGIONS.map((r) => (
               <optgroup key={r} label={r}>{live.list.filter((x) => x.region === r).map((x) => <option key={x.id} value={x.id}>{x.name}, {x.state}</option>)}</optgroup>
             ))}
@@ -81,7 +81,7 @@ export default function Reports({ selection, selectDistrict }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, borderBottom: '1px solid var(--border)', paddingBottom: 10 }}>
             <div>
               <div style={{ fontSize: 11, color: 'var(--text-dim)', letterSpacing: '0.08em' }}>SANKET LANDSLIDE SITUATION REPORT</div>
-              <div style={{ fontSize: 18, fontWeight: 800 }}>{d.name}, {d.state}</div>
+              <h2 className="card-title" style={{ marginBlock: 6 }}>{d.name}, {d.state}</h2>
               <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Generated {generated.toLocaleString()} · rain up to {w.window_end_utc ? new Date(w.window_end_utc).toLocaleString() : '—'}</div>
             </div>
             <div style={{ textAlign: 'right' }}>

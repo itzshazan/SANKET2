@@ -229,7 +229,7 @@ export default function Infrastructure({ goTo, selection }) {
   const osmStatus = loadingOsm ? { c: '#64726F', t: 'Loading…' }
     : osmData?.status === 'unavailable' ? { c: '#64726F', t: `OpenStreetMap unavailable${osmData.reason ? `: ${osmData.reason}` : ''}` }
       : osmData?.status === 'stale' ? { c: '#B7860F', t: `Last real data · ${fetched}` }
-        : { c: '#028C74', t: `OpenStreetMap · ${fetched || 'live'}` };
+        : { c: 'var(--accent)', t: `OpenStreetMap · ${fetched || 'live'}` };
   const RING_COLOR = { danger: '#B42318', warning: '#E5600A', normal: '#1F9D55' };
   const CATEGORIES = [
     { id: 'hospitals', label: 'Hospitals', icon: '🏥' },
@@ -248,8 +248,8 @@ export default function Infrastructure({ goTo, selection }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {/* Toolbar */}
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-        <select className="select-control" style={{ fontWeight: 700, height: 32 }} value={activeHubId} onChange={(e) => setActiveHubId(e.target.value)}>
+      <div className="workspace-toolbar">
+        <select className="select-control" aria-label="District" value={activeHubId} onChange={(e) => setActiveHubId(e.target.value)}>
           {REGIONS.map((r) => (
             <optgroup key={r} label={r}>
               {hubs.filter((h) => h.region === r).map((hub) => (
@@ -258,7 +258,7 @@ export default function Infrastructure({ goTo, selection }) {
             </optgroup>
           ))}
         </select>
-        <select className="select-control" style={{ height: 32 }} value={radiusKm} onChange={(e) => setRadiusKm(parseFloat(e.target.value))}>
+        <select className="select-control" aria-label="Search radius" value={radiusKm} onChange={(e) => setRadiusKm(parseFloat(e.target.value))}>
           {[3, 6, 10, 15].map((r) => <option key={r} value={r}>{r} km radius</option>)}
         </select>
         <button className="btn" style={{ fontSize: 12 }} onClick={() => loadOsmData(true)} disabled={loadingOsm}>
@@ -269,7 +269,7 @@ export default function Infrastructure({ goTo, selection }) {
         </span>
       </div>
 
-      <div className="grid stack-md" style={{ gridTemplateColumns: '190px 1fr 220px', gap: 14, alignItems: 'stretch' }}>
+      <div className="grid stack-md" style={{ gridTemplateColumns: '210px 1fr 240px', gap: 14, alignItems: 'stretch' }}>
         {/* Categories */}
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div className="section-label">Show</div>
@@ -312,7 +312,7 @@ export default function Infrastructure({ goTo, selection }) {
               <div style={{ fontWeight: 800, fontSize: 13, marginTop: 3 }}>{selectedAsset.name}</div>
               <div style={{ color: 'var(--text-muted)', marginTop: 2 }}>{selectedAsset.category} · {selectedAsset.distance_km} km</div>
               {selectedAsset.osm_url && (
-                <a href={selectedAsset.osm_url} target="_blank" rel="noreferrer" style={{ display: 'inline-block', fontSize: 11.5, color: '#028C74', marginTop: 6 }}>
+                <a href={selectedAsset.osm_url} target="_blank" rel="noreferrer" style={{ display: 'inline-block', fontSize: 11.5, color: 'var(--accent)', marginTop: 6 }}>
                   Open in OpenStreetMap ↗
                 </a>
               )}
@@ -348,7 +348,7 @@ export default function Infrastructure({ goTo, selection }) {
                     <td><b>{asset.name}</b></td>
                     <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: RING_COLOR[asset.risk] }}>{asset.distance_km} km</td>
                     <td>{asset.osm_url && (
-                      <a href={asset.osm_url} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: '#028C74' }} onClick={(e) => e.stopPropagation()}>OSM ↗</a>
+                      <a href={asset.osm_url} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: 'var(--accent)' }} onClick={(e) => e.stopPropagation()}>OSM ↗</a>
                     )}</td>
                   </tr>
                 ))}

@@ -58,7 +58,7 @@ export default function HistoricalBacktesting() {
   if (events === null) return <div className="card" style={{ padding: 20 }}>Loading events…</div>;
   if (loadError) return (
     <div className="card" role="alert" style={{ padding: 20 }}>
-      <div style={{ fontWeight: 600, marginBottom: 8 }}>Historical analysis could not be loaded</div>
+      <h2 className="card-title">Historical analysis could not be loaded</h2>
       <p style={{ color: 'var(--text-muted)', margin: '0 0 16px' }}>{loadError}</p>
       <button className="btn primary" onClick={() => setRetry((n) => n + 1)}>Retry</button>
     </div>
@@ -80,8 +80,8 @@ export default function HistoricalBacktesting() {
               {events.map((ev) => {
                 const r = replays[ev.id];
                 return (
-                  <tr key={ev.id} onClick={() => setSelectedId(ev.id)} style={{ cursor: 'pointer', background: ev.id === selectedId ? 'var(--surface-2)' : undefined }}>
-                    <td><b>{ev.name}</b><div style={{ fontSize: 10.5, color: 'var(--text-dim)' }}>{ev.location}</div></td>
+                  <tr key={ev.id} onClick={() => setSelectedId(ev.id)} style={{ cursor: 'pointer', background: ev.id === selectedId ? 'var(--mist)' : undefined }}>
+                    <td><button className="district-link" aria-pressed={ev.id === selectedId} onClick={() => setSelectedId(ev.id)}>{ev.name}</button><div style={{ fontSize: 10.5, color: 'var(--text-dim)' }}>{ev.location}</div></td>
                     <td style={{ whiteSpace: 'nowrap' }}>{ev.date}</td>
                     {!r ? <td colSpan={5} style={{ color: 'var(--text-dim)' }}>loading…</td>
                       : r.error ? <td colSpan={5} style={{ color: 'var(--hazard-danger)' }}>rainfall unavailable</td>
@@ -102,7 +102,7 @@ export default function HistoricalBacktesting() {
 
       {rep && !rep.error && (
         <>
-          <div className="grid tiles-sm-2" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 10 }}>
+          <div className="grid tiles-sm-2 replay-summary" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 10 }}>
             <div className="card"><div className="card-subtitle">Event</div><div style={{ fontWeight: 800 }}>{rep.name}</div><div style={{ fontSize: 11, color: 'var(--text-dim)' }}>{rep.location} · {rep.date}</div></div>
             <div className="card"><div className="card-subtitle">Warning reached</div><div style={{ fontWeight: 800, fontFamily: 'var(--font-mono)' }}>{leadText(rep, 'warning')}</div><div style={{ fontSize: 11, color: 'var(--text-dim)' }}>{rep.first_reached?.warning?.replace('T', ' ') || ''}</div></div>
             <div className="card"><div className="card-subtitle">Danger reached</div><div style={{ fontWeight: 800, fontFamily: 'var(--font-mono)' }}>{leadText(rep, 'danger')}</div><div style={{ fontSize: 11, color: 'var(--text-dim)' }}>{rep.first_reached?.danger?.replace('T', ' ') || ''}</div></div>
@@ -123,9 +123,9 @@ export default function HistoricalBacktesting() {
                   <YAxis yAxisId="c" orientation="right" domain={[0, 100]} tick={{ fontSize: 10 }} unit="%" width={45} />
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar isAnimationActive={false} yAxisId="l" dataKey="rain_mm" name="Daily rain (mm)" fill="#028C74" />
+                  <Bar isAnimationActive={false} yAxisId="l" dataKey="rain_mm" name="Daily rain (mm)" fill="var(--chart-1)" radius={[5, 5, 0, 0]} />
                   <Line yAxisId="r" dataKey="max_ratio" name="Peak ratio (×threshold)" stroke="#FA5D00" />
-                  <Line isAnimationActive={false} yAxisId="c" dataKey="confidence_pct" name="Model confidence (%)" stroke="#013126" strokeWidth={2} />
+                  <Line isAnimationActive={false} yAxisId="c" dataKey="confidence_pct" name="Model confidence (%)" stroke="var(--chart-2)" strokeWidth={2} />
                   <ReferenceLine yAxisId="r" y={levels.warning} stroke="#E5600A" strokeDasharray="4 3" />
                   <ReferenceLine yAxisId="r" y={levels.danger} stroke="#B42318" strokeDasharray="4 3" />
                 </ComposedChart>

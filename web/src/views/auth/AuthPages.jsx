@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import apiClient from '../../services/apiClient.js';
 import { module1Api } from '../../services/module1Api.js';
 import { useLiveDistricts } from '../../data/useLiveDistricts.js';
-import { REGIONS, SEVERITY } from '../../data/catalog.js';
+import { SEVERITY } from '../../data/catalog.js';
 import Brand from '../../components/Brand.jsx';
 import { WakeNote } from '../../components/ServerWake.jsx';
 import { useLocation, useSearchParams } from 'react-router';
@@ -13,10 +13,9 @@ import './auth.css';
 
 // Sign in and sign up: email + password, or Google. No email codes.
 // Every new account waits for an administrator's approval ("pending" screen).
-// The right-hand panel shows real live data from the public API (district levels, model score).
+// The right-hand panel shows live district levels from the public API.
 
 const ROLE_LABEL = { admin: 'Administrator', district_officer: 'District officer', field_officer: 'Field officer' };
-const PANEL_LEVEL = { danger: '#ff6b5e', warning: '#ff9b54', watch: '#f5c451', normal: '#58eda2', unknown: '#9fb5ad' };
 const strongEnough = (p) => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
 
 function friendly(err) {
@@ -38,6 +37,7 @@ const PATHS = {
   eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>,
   eyeOff: <><path d="M3 3l18 18" /><path d="M10.6 5.6A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.2 7.2A16.7 16.7 0 0 0 2.5 12S6 18.5 12 18.5a9.7 9.7 0 0 0 4.3-1" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></>,
   arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
+  go: <path d="M5 19 19 5M6.5 5H19v12.5" />,
   back: <path d="M19 12H5m6-6-6 6 6 6" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>,
@@ -55,11 +55,10 @@ function Icon({ name, size = 18, className = '' }) {
 
 const Spinner = ({ light = true }) => <span className={`au-spin ${light ? '' : 'dark'}`} aria-hidden="true" />;
 
-function Head({ kicker, title, sub }) {
+function Head({ title, sub }) {
   return (
-    <div className="au-head au-rise">
-      <div className="au-kicker">{kicker}</div>
-      <h1 className="au-serif">{title}</h1>
+    <div className="au-head">
+      <h1>{title}</h1>
       {sub && <p>{sub}</p>}
     </div>
   );
@@ -101,7 +100,7 @@ function Strength({ pw }) {
   if (pw.length >= 8) score += 1;
   if (/[A-Za-z]/.test(pw) && /\d/.test(pw)) score += 1;
   if (pw.length >= 12 || /[^A-Za-z0-9]/.test(pw)) score += 1;
-  const tone = ['#b42318', '#e5600a', '#c9971f', '#028c74'][score];
+  const tone = ['#b42318', '#e5600a', '#906308', '#087b37'][score];
   const label = ['Too weak', 'Weak', 'Good', 'Strong'][score];
   return (
     <div className="au-strength">
@@ -157,79 +156,45 @@ function GoogleButton({ label = 'Continue with Google' }) {
 
 const Divider = ({ text }) => <div className="au-or"><span>{text}</span></div>;
 
-// ---------------------------------------------------------------- right-hand panel (live data)
-function Contours() {
-  const paths = useMemo(() => {
-    const out = [];
-    const hills = [{ cx: 650, cy: 210, n: 12, seed: 1.3 }, { cx: 120, cy: 880, n: 11, seed: 4.1 }, { cx: 560, cy: 780, n: 6, seed: 2.7 }];
-    hills.forEach((h) => {
-      for (let k = 1; k <= h.n; k += 1) {
-        const R = 22 + k * 34;
-        let d = '';
-        for (let a = 0; a <= 360; a += 4) {
-          const t = (a * Math.PI) / 180;
-          const r = R * (1 + 0.11 * Math.sin(3 * t + h.seed + k * 0.15) + 0.06 * Math.sin(5 * t + h.seed * 1.7) + 0.035 * Math.sin(8 * t + k * 0.4));
-          d += `${a ? 'L' : 'M'}${(h.cx + r * Math.cos(t)).toFixed(1)} ${(h.cy + r * 0.82 * Math.sin(t)).toFixed(1)}`;
-        }
-        out.push({ d: `${d}Z`, o: 0.05 + 0.16 * (1 - k / (h.n + 1)) });
-      }
-    });
-    return out;
-  }, []);
-  return (
-    <svg className="au-contours" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {paths.map((p, i) => <path key={i} d={p.d} style={{ opacity: p.o }} />)}
-    </svg>
-  );
-}
+// ---------------------------------------------------------------- right-hand panel (same language as the home page)
+const MEDIA = `${import.meta.env.BASE_URL || '/'}home/motion-assets/`;
+const SCENES = {
+  login: { lines: ['One slope.', 'One signal.'], photo: 'hillside-hero-wide.webp', alt: 'A hairpin bend on a forested mountain road' },
+  signup: { lines: ['See it.', 'Report it.'], photo: 'field-teams.webp', alt: 'A field officer photographing a damaged mountain road' },
+};
 
-function Panel() {
+function Panel({ scene }) {
   const live = useLiveDistricts();
-  const [card, setCard] = useState(null);
-  useEffect(() => { module1Api.getModelCard().then(setCard); }, []);
+  const { lines, photo, alt } = SCENES[scene];
   const top = useMemo(() => [...live.list]
     .sort((a, b) => (SEVERITY[b.level] - SEVERITY[a.level]) || ((b.ratio || 0) - (a.ratio || 0))).slice(0, 3), [live.list]);
-  const hotspots = live.list.reduce((s, d) => s + (d.hotspots || []).length, 0);
-  const auc = card?.evaluation?.time_split?.model?.roc_auc;
   const updated = live.data?.updated_at ? new Date(live.data.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
 
   return (
-    <aside className="au-panel">
-      <div className="au-panel-bg" aria-hidden="true"><Contours /><div className="au-orb a" /><div className="au-orb b" /></div>
-      <div className="au-panel-inner">
-        <div className="au-panel-mid">
-          <div className="au-eyebrow">Landslide early warning for India</div>
-          <h2 className="au-serif">Every hillside deserves <em>an early warning.</em></h2>
-          <p>Live rainfall, terrain and India’s own landslide records, turned into one clear level for every monitored hillside.</p>
-        </div>
-
-        <div className="au-panel-cards">
-          <div className="au-glass au-float-1">
-            <div className="au-glass-head"><span>Closest to their threshold</span>{updated && <span className="t">{updated}</span>}</div>
-            {top.length ? top.map((d) => {
-              const c = PANEL_LEVEL[d.level] || PANEL_LEVEL.unknown;
-              return (
-                <div className="au-live-row" key={d.id}>
-                  <span className="au-dot" style={{ background: c, boxShadow: `0 0 0 4px ${c}22, 0 0 14px ${c}88` }} />
-                  <span className="au-live-name"><b>{d.name}</b><small>{d.state} · {(d.level || 'unknown').toUpperCase()}</small></span>
-                  <span className="au-live-bar"><i style={{ width: `${Math.min(100, ((d.ratio || 0) / 4) * 100)}%`, background: c }} /></span>
-                  <span className="au-live-num">{typeof d.ratio === 'number' ? `${d.ratio.toFixed(2)}×` : '—'}</span>
-                </div>
-              );
-            }) : [0, 1, 2].map((i) => <div className="au-live-row skeleton" key={i}><span /><span /><span /><span /></div>)}
-          </div>
-          <div className="au-glass au-stats au-float-2">
-            <div><b>{live.data ? live.list.length : '—'}</b><span>districts watched</span></div>
-            <div><b>{live.data ? hotspots : '—'}</b><span>hotspots, every hour</span></div>
-            <div><b>{auc ?? '—'}</b><span>ROC-AUC on unseen landslides</span></div>
-          </div>
-        </div>
+    <aside className={`au-panel ${scene}`}>
+      <svg className="au-loop" viewBox="0 0 300 850" aria-hidden="true">
+        <path pathLength="1" d="M378 -78C145 22 49 248 156 380C239 483 340 362 242 300C145 239 133 475 347 565" />
+      </svg>
+      <p className="au-poster">{lines.map((line) => <span key={line}><span>{line}</span></span>)}</p>
+      <div className="au-art">
+        <img className="au-print" src={MEDIA + photo} alt={alt} />
+        <section className="au-live" aria-label="Districts closest to their rainfall threshold">
+          <header><b>Closest to their threshold</b>{updated && <span>{updated}</span>}</header>
+          {top.map((d) => (
+            <div className="au-live-row" key={d.id} data-level={d.level || 'unknown'}>
+              <span><b>{d.name}</b><small>{d.state}</small></span>
+              <em>{d.level || 'unknown'}</em>
+              <strong>{typeof d.ratio === 'number' ? `${d.ratio.toFixed(2)}×` : '—'}</strong>
+            </div>
+          ))}
+          {!top.length && <p>{live.error ? 'Live readings are unavailable right now.' : 'Loading live readings…'}</p>}
+        </section>
       </div>
     </aside>
   );
 }
 
-function Shell({ children, goHome, variant = '' }) {
+function Shell({ children, goHome, variant = '', scene = 'login' }) {
   const shellRef = useRef(null);
   const heading = React.Children.toArray(children).find((child) => React.isValidElement(child) && child.type === Head);
   useAuthMotion(shellRef, heading?.props.title || variant);
@@ -241,7 +206,7 @@ function Shell({ children, goHome, variant = '' }) {
         </header>
         <main className="au-card">{children}</main>
       </div>
-      <Panel />
+      <Panel scene={scene} />
     </div>
   );
 }
@@ -333,7 +298,7 @@ function Login({ navigate, goHome }) {
 
   return (
     <Shell goHome={goHome}>
-      <Head kicker="Sign in" title="Welcome back" sub="Sign in to monitor your districts, alerts and field reports." />
+      <Head title="Welcome back." sub="Sign in to monitor your districts, alerts and field reports." />
       <div className="au-stack au-rise d1">
         <GoogleButton />
         <Divider text="or sign in with email" />
@@ -344,7 +309,7 @@ function Login({ navigate, goHome }) {
           </Field>
           {forgot && <Notice kind="info">Ask your administrator to reset it, or continue with Google using the same email.</Notice>}
           <Notice>{err}</Notice>
-          <button className="au-btn" disabled={busy}>{busy ? <><Spinner />Signing in…</> : <>Sign in<Icon name="arrow" size={18} className="arr" /></>}</button>
+          <button className="au-btn" disabled={busy}>{busy ? <><Spinner />Signing in…</> : <>Sign in<Icon name="go" size={18} className="arr" /></>}</button>
         </form>
         <Switch text="New to SANKET?" action="Create account" onClick={() => navigate(`/signup${location.search}`)} />
       </div>
@@ -402,8 +367,8 @@ function Signup({ navigate, goHome }) {
 
   if (step === 1) {
     return (
-      <Shell goHome={goHome}>
-        <Head kicker="Create account" title="Join SANKET" />
+      <Shell goHome={goHome} scene="signup">
+        <Head title="Join SANKET." />
         <Stepper step={1} />
         <div className="au-stack au-rise d1">
           <GoogleButton label="Sign up with Google" />
@@ -423,7 +388,7 @@ function Signup({ navigate, goHome }) {
               </Field>
             </div>
             <Notice>{err}</Notice>
-            <button className="au-btn">Continue<Icon name="arrow" size={18} className="arr" /></button>
+            <button className="au-btn">Continue<Icon name="go" size={18} className="arr" /></button>
           </form>
           <Switch text="Already have an account?" action="Sign in" onClick={() => navigate(`/login${location.search}`)} />
         </div>
@@ -432,8 +397,8 @@ function Signup({ navigate, goHome }) {
   }
 
   return (
-    <Shell goHome={goHome} variant="role-setup">
-      <Head kicker="Create account" title="Your role" />
+    <Shell goHome={goHome} variant="role-setup" scene="signup">
+      <Head title="Your role." />
       <Stepper step={2} />
       <form onSubmit={submit} className="au-stack au-rise d1">
         <Field label="I am a"><RoleCards value={f.role} onChange={(r) => setF((s) => ({ ...s, role: r }))} /></Field>
@@ -444,7 +409,7 @@ function Signup({ navigate, goHome }) {
         <Notice kind="ok">{info}</Notice>
         <div className="au-row">
           <button type="button" className="au-btn ghost" onClick={() => { setErr(''); setStep(1); }}><Icon name="back" size={18} />Back</button>
-          <button className="au-btn grow" disabled={busy}>{busy ? <><Spinner />Creating account…</> : <>Create account<Icon name="arrow" size={18} className="arr" /></>}</button>
+          <button className="au-btn grow" disabled={busy}>{busy ? <><Spinner />Creating account…</> : <>Create account<Icon name="go" size={18} className="arr" /></>}</button>
         </div>
       </form>
     </Shell>
@@ -493,7 +458,7 @@ function Pending({ navigate, goHome }) {
   if (needsRequest) {
     return (
       <Shell goHome={goHome} variant="role-setup">
-        <Head kicker="One more step" title="Tell us your role" />
+        <Head title="Tell us your role" />
         <form onSubmit={sendRequest} className="au-stack au-rise d1">
           <Field label="I am a"><RoleCards value={req.role} onChange={(r) => setReq((s) => ({ ...s, role: r }))} /></Field>
           <Field label={req.role === 'district_officer' ? 'Districts you are responsible for' : 'Districts you work in'} optional={req.role !== 'district_officer'}>
@@ -501,7 +466,7 @@ function Pending({ navigate, goHome }) {
           </Field>
           <Field label="Mobile" optional><Input icon="phone" type="tel" placeholder="+91" value={req.phone} onChange={(e) => setReq((s) => ({ ...s, phone: e.target.value }))} /></Field>
           <Notice>{err}</Notice>
-          <button className="au-btn" disabled={busy}>{busy ? <><Spinner />Sending…</> : <>Send for approval<Icon name="arrow" size={18} className="arr" /></>}</button>
+          <button className="au-btn" disabled={busy}>{busy ? <><Spinner />Sending…</> : <>Send for approval<Icon name="go" size={18} className="arr" /></>}</button>
           <Switch text={`Signed in as ${p.email}.`} action="Sign out" onClick={signOut} />
         </form>
       </Shell>
@@ -511,7 +476,7 @@ function Pending({ navigate, goHome }) {
   if (disabled) {
     return (
       <Shell goHome={goHome}>
-        <Head kicker="Access paused" title="Account disabled" sub="An administrator has disabled this account. Contact your district administrator if this is a mistake." />
+        <Head title="Account disabled" sub="An administrator has disabled this account. Contact your district administrator if this is a mistake." />
         <button className="au-btn ghost" onClick={signOut}>Sign out</button>
       </Shell>
     );
@@ -519,7 +484,7 @@ function Pending({ navigate, goHome }) {
 
   return (
     <Shell goHome={goHome}>
-      <Head kicker="Almost there" title="Waiting for approval" sub="An administrator reviews every new account before it can open the dashboard." />
+      <Head title="Waiting for approval" sub="An administrator reviews every new account before it can open the dashboard." />
       <div className="au-rise d1">
         <ol className="au-timeline">
           <li className="done"><span><Icon name="check" size={14} /></span><div><b>Account created</b><small>{p?.email}</small></div></li>
@@ -545,7 +510,7 @@ function Pending({ navigate, goHome }) {
 function NotConfigured({ goHome, error }) {
   return (
     <Shell goHome={goHome}>
-      <Head kicker="Setup needed" title="Sign-in is not set up yet" sub={error || 'This SANKET server has no Supabase keys yet.'} />
+      <Head title="Sign-in is not set up yet" sub={error || 'This SANKET server has no Supabase keys yet.'} />
       <ol className="au-setup au-rise d1">
         <li>Create a free project at supabase.com (Mumbai region).</li>
         <li>Run <code>supabase/migrations/0001_sanket_auth.sql</code> in its SQL editor.</li>
@@ -560,10 +525,10 @@ function NotConfigured({ goHome, error }) {
 function ServerUnreachable({ goHome, onRetry }) {
   return (
     <Shell goHome={goHome}>
-      <Head kicker="Connection" title="The server is not answering"
+      <Head title="The server is not answering"
         sub="It did not start within 3 minutes. Check your internet connection, then try again." />
       <div className="au-stack au-rise d1">
-        <button className="au-btn" onClick={onRetry}>Try again<Icon name="arrow" size={18} className="arr" /></button>
+        <button className="au-btn" onClick={onRetry}>Try again<Icon name="go" size={18} className="arr" /></button>
         <button className="au-btn ghost" onClick={goHome}><Icon name="back" size={18} />Back to home</button>
       </div>
     </Shell>

@@ -16,7 +16,7 @@ const Row = ({ name, children }) => (
 
 const Section = ({ title, icon, children, sub }) => (
   <div className="card" style={{ padding: 18 }}>
-    <div style={{ fontWeight: 800, fontSize: 14, display: 'flex', alignItems: 'center', gap: 8 }}>{icon}{title}</div>
+    <h2 className="card-title">{icon}{title}</h2>
     {sub && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{sub}</div>}
     <div style={{ marginTop: 12 }}>{children}</div>
   </div>
@@ -34,7 +34,7 @@ const TABS = [
   ['Field Officer View', 'Report a crack, slide or blocked road with photo and device GPS. Works offline and sends when back online.'],
 ];
 
-export default function DataModel({ theme, onToggleTheme, language }) {
+export default function DataModel({ language }) {
   const [sources, setSources] = useState(undefined);
   const [thr, setThr] = useState(undefined);
   const [health, setHealth] = useState(undefined);

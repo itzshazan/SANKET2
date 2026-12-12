@@ -1,0 +1,9 @@
+SANKET · North-western Himalayas relief
+
+Mapzen Terrain Tiles, accessed 2026-12-12 via https://registry.opendata.aws/terrain-tiles/
+Source tiles https://s3.amazonaws.com/elevation-tiles-prod/terrarium/8/{x}/{y}.png
+Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+Global ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration.
+Credits and terms https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+himalaya.u8 contains 1,000 columns × 610 rows of unsigned heights in 32 m steps. The 24 Terrarium tiles at zoom 8 (x 180–185 and y 102–105) were decoded in metres (256R + G + B/256 − 32768), bilinearly sampled from x 180.5511111111111 to 185.7422222222222 and y 102.47716582880702 to 105.64374360658479 inclusive, north to south. The relief uses vertical exaggeration for display. District pins represent the SANKET district coordinates, not individual landslide sites. The surface does not feed the warning model.

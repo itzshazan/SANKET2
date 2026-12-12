@@ -61,7 +61,7 @@ export default function RoadBlockage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+      <div className="workspace-toolbar">
         From a safe position, take a photo facing along the road with both edges visible. The model estimates the blocked
         share of the visible road width. Confirm on the ground before acting.
       </div>
@@ -70,22 +70,17 @@ export default function RoadBlockage() {
         {/* Photo */}
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="card-title">Road photo</div>
-          <div
+          <button className={`upload-zone ${drag ? 'dragging' : ''}`} aria-label="Choose road photo"
             onClick={() => inputRef.current?.click()}
             onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
             onDragLeave={() => setDrag(false)}
             onDrop={(e) => { e.preventDefault(); setDrag(false); choose(e.dataTransfer.files?.[0]); }}
-            style={{
-              border: `2px dashed ${drag ? 'var(--accent)' : 'var(--border)'}`, borderRadius: 8, cursor: 'pointer',
-              minHeight: 260, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
-              background: 'var(--surface-2)',
-            }}
           >
             {preview ? <img src={preview} alt="Selected road" style={{ maxWidth: '100%', maxHeight: 360, display: 'block' }} />
               : <div style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
                   <IconCamera width={28} height={28} /><div style={{ marginTop: 6 }}>Click or drop a photo of the road</div>
                 </div>}
-          </div>
+          </button>
           <input ref={inputRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => choose(e.target.files?.[0])} />
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="btn primary" disabled={!file || busy} onClick={() => analyze()}>{busy ? 'Checking…' : 'Check blockage'}</button>
@@ -95,8 +90,10 @@ export default function RoadBlockage() {
             <div className="section-label" style={{ marginBottom: 6 }}>Or try a real photo</div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {SAMPLES.map((s) => (
-                <img key={s} src={`${SAMPLE_BASE}${s}.jpg`} alt={s} title={val?.photos?.find((p) => p.file === `${s}.jpg`)?.label || s}
-                  onClick={() => trySample(s)} style={{ width: 72, height: 54, objectFit: 'cover', borderRadius: 4, cursor: 'pointer', border: '1px solid var(--border)' }} />
+                <button key={s} className="road-sample" title={val?.photos?.find((p) => p.file === `${s}.jpg`)?.label || s}
+                  onClick={() => trySample(s)}>
+                  <img src={`${SAMPLE_BASE}${s}.jpg`} alt={s.replaceAll('_', ' ')} />
+                </button>
               ))}
             </div>
           </div>
@@ -119,10 +116,10 @@ export default function RoadBlockage() {
           )}
           {ok && (
             <>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-                <span style={{ fontSize: 44, fontWeight: 900, fontFamily: 'var(--font-mono)', color: sevColor }}>{Math.round(pct)}%</span>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 12 }}>
+                <span style={{ fontSize: 44, fontWeight: 700, fontFamily: 'var(--font-display)', color: sevColor }}>{Math.round(pct)}%</span>
                 <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>estimated road width blocked</span>
-                <span style={{ marginLeft: 'auto', fontWeight: 800, fontSize: 12, padding: '3px 10px', borderRadius: 4, color: '#fff', background: sevColor }}>
+                <span style={{ marginLeft: 'auto', fontWeight: 800, fontSize: 12, padding: '3px 10px', borderRadius: 20, color: sevColor, background: `color-mix(in srgb, ${sevColor} 12%, var(--surface))` }}>
                   {result.severity.toUpperCase()}
                 </span>
               </div>
@@ -194,7 +191,7 @@ export default function RoadBlockage() {
                           <td style={{ fontFamily: 'var(--font-mono)' }}>{p.blockage_percentage == null ? '—' : `${Math.round(p.blockage_percentage)}%`}</td>
                           <td style={{ color: col, fontWeight: 700, whiteSpace: 'nowrap' }}>{txt}</td>
                           <td style={{ fontSize: 10.5 }}>
-                            <a href={p.source_url} target="_blank" rel="noreferrer" style={{ color: '#028C74' }}>{p.author || 'Wikimedia Commons'}</a>, {p.license}
+                            <a href={p.source_url} target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>{p.author || 'Wikimedia Commons'}</a>, {p.license}
                           </td>
                         </tr>
                       );

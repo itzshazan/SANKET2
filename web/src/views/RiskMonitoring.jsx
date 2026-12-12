@@ -16,11 +16,11 @@ const RAIN_CARDS = [
 
 function Card({ title, icon, children, sub }) {
   return (
-    <div className="card" style={{ padding: '12px 14px' }}>
+    <div className="card monitor-metric">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)' }}>
         {title}{icon}
       </div>
-      <div style={{ fontFamily: 'var(--font-mono)', fontSize: 21, fontWeight: 800, marginTop: 4 }}>{children}</div>
+      <strong>{children}</strong>
       {sub && <div style={{ fontSize: 10.5, color: 'var(--text-dim)', marginTop: 3 }}>{sub}</div>}
     </div>
   );
@@ -64,8 +64,8 @@ export default function RiskMonitoring({ selection, selectDistrict }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-        <select className="select-control" style={{ fontWeight: 700, height: 32 }} value={districtId || ''} onChange={(e) => selectDistrict?.(e.target.value)}>
+      <div className="workspace-toolbar">
+        <select className="select-control" aria-label="District" value={districtId || ''} onChange={(e) => selectDistrict?.(e.target.value)}>
           {REGIONS.map((r) => (
             <optgroup key={r} label={r}>
               {live.list.filter((x) => x.region === r).map((x) => (
@@ -95,10 +95,10 @@ export default function RiskMonitoring({ selection, selectDistrict }) {
       </div>}
 
       {/* Map of this district's hotspots */}
-      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-        <div style={{ padding: '9px 14px', background: 'var(--surface-2)', borderBottom: '1px solid var(--border)', fontSize: 12, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-          <b>Hotspots ({(d?.hotspots || []).length})</b>
-          <span style={{ color: 'var(--text-dim)' }}>the district shows the worst one</span>
+      <div className="card risk-panel">
+        <div className="card-head">
+          <h2 className="card-title">Hotspots ({(d?.hotspots || []).length})</h2>
+          <span style={{ color: 'var(--text-dim)' }}>The highest risk sets the district level.</span>
         </div>
         <LiveGisLeafletMap districts={d ? [d] : []} selectedDistrictId={districtId} height={400} />
       </div>
@@ -148,7 +148,7 @@ export default function RiskMonitoring({ selection, selectDistrict }) {
                     <XAxis dataKey="t" tick={{ fontSize: 9 }} interval={11} />
                     <YAxis tick={{ fontSize: 10 }} unit=" mm" width={50} />
                     <Tooltip />
-                    <Bar isAnimationActive={false} dataKey="mm" fill="#028C74" />
+                    <Bar isAnimationActive={false} dataKey="mm" fill="var(--chart-1)" radius={[5, 5, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

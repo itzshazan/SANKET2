@@ -24,17 +24,15 @@ function LanguageSelect({ language, onLanguageChange, ...rest }) {
   );
 }
 
-// Phones: one row (menu, title, feed status, theme, account) plus the search on its own row; the
-// account details, language and Sign out move into the account menu. Wider screens show everything inline.
-export default function TopBar({ title, role, user, onSignOut, language, onLanguageChange, onSearchSelectDistrict, onMenuClick, theme, onToggleTheme }) {
+export default function TopBar({ title, role, user, onSignOut, language, onLanguageChange, onSearchSelectDistrict, onMenuClick }) {
   // Search opens Live Monitor, so it is offered only to roles that can open it (same check as the sidebar).
   const canSearch = canAccess('monitor', role);
   const live = useLiveDistricts();
   const statuses = new Set(live.list.map((d) => d.weather_status));
-  const feed = !live.data ? { label: live.loading ? 'CONNECTING' : 'OFFLINE', color: '#64726F' }
+  const feed = !live.data ? { label: live.loading ? 'CONNECTING' : 'OFFLINE', color: 'var(--text-dim)' }
     : statuses.size === 1 && statuses.has('live') ? { label: 'LIVE', color: 'var(--hazard-normal)' }
-      : statuses.has('live') || statuses.has('stale') ? { label: 'PARTLY STALE', color: '#B7860F' }
-        : { label: 'NO DATA', color: '#64726F' };
+      : statuses.has('live') || statuses.has('stale') ? { label: 'PARTLY STALE', color: 'var(--hazard-watch)' }
+        : { label: 'NO DATA', color: 'var(--text-dim)' };
   const feedTitle = live.data ? `Weather: Open-Meteo · terrain: Copernicus GLO-30 · updated ${new Date(live.data.updated_at).toLocaleTimeString()}` : '';
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -64,25 +62,17 @@ export default function TopBar({ title, role, user, onSignOut, language, onLangu
             <span className="feed-dot" />
             <span className="feed-label">{feed.label}</span>
           </span>
-          <button
-            className="theme-toggle-btn"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-          >
-            {theme === 'dark' ? '☀️' : '🌙'}
-          </button>
-
-          <span className="topbar-wide topbar-user" title={user?.email}>
-            <b>{user?.full_name || user?.email || ''}</b>
-            <span>{ROLE_LABEL[role] || ''}</span>
-          </span>
-          <button className="btn topbar-wide" style={{ fontSize: 12 }} onClick={onSignOut}>Sign out</button>
-          <LanguageSelect className="select-control topbar-wide" language={language} onLanguageChange={onLanguageChange} />
 
           <div className="account" ref={menuRef}>
             <button className="account-btn" onClick={() => setMenuOpen((v) => !v)} aria-haspopup="menu" aria-expanded={menuOpen}
-              aria-label="Account and settings">{initials(user)}</button>
+              aria-label="Account and settings">
+              <span className="account-avatar">{initials(user)}</span>
+              <span className="topbar-user">
+                <b>{user?.full_name || user?.email || 'Account'}</b>
+                <span>{ROLE_LABEL[role]}</span>
+              </span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg>
+            </button>
             {menuOpen && (
               <div className="account-menu" role="menu">
                 <div className="account-who">

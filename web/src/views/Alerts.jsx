@@ -124,14 +124,12 @@ export default function Alerts({ role, goTo }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {/* 08. ALERTS / INCIDENT CENTER — HEADER */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <span />
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+      <div className="workspace-toolbar" style={{ justifyContent: 'space-between' }}>
+        <h2 className="card-title">Incidents ({filteredIncidents.length})</h2>
+        <div>
           {(role === 'district_officer' || role === 'admin') && (
-            <button 
-              className="btn" 
-              style={{ borderColor: 'var(--hazard-danger)', color: 'var(--hazard-danger)', fontSize: 11.5 }}
+            <button
+              className="btn primary"
               onClick={() => setShowDispatchModal(true)}
             >
               + New incident
@@ -206,10 +204,6 @@ export default function Alerts({ role, goTo }) {
 
         {/* RIGHT: ACTIVE ALERTS QUEUE */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
-            Incidents ({filteredIncidents.length})
-          </div>
-
           {filteredIncidents.length === 0 ? (
             <div className="card" style={{ textAlign: 'center', padding: '32px 20px', color: 'var(--text-dim)' }}>
               No incidents.

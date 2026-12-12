@@ -20,7 +20,7 @@ import {
 
 const Home = lazy(() => import('./views/home/Home.jsx'));
 const AuthPages = lazy(() => import('./views/auth/AuthPages.jsx'));
-const Blank = () => <div style={{ minHeight: '100vh', background: '#f7f4ef' }} />;
+const Blank = () => <div style={{ minHeight: '100vh', background: '#def6e7' }} />;
 
 function HomePage() {
   const auth = useAuth();

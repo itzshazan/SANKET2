@@ -1,0 +1,19 @@
+SANKET homepage image assets
+
+hillside-hero-wide.webp and hillside-hero-mobile.webp are desktop and portrait exports of one AI-generated illustrative hillside. Built-in ImageGen prompt:
+Original panoramic editorial aerial photograph for SANKET, an Indian landslide early-warning platform. Monsoon morning in the Garhwal foothills. A wet narrow paved mountain road snakes in a clearly legible hairpin around a steep forested ridge on the right two thirds, with a restrained rusty exposed road cut. Left third opens into pale silver mist, layered hills recede in blue-green, dark mossy canopy with believable small-scale detail. Quiet, precise documentary photography, broad soft light, restrained color. Wide 16:9. Compose the bend to survive a vertical crop. No text, labels, logos, interface, frames or graphics.
+
+risk-map-overview.webp is a cropped static capture from the project's overview-map.jpg. Treat the figures as a snapshot.
+kentucky-road-before.webp and kentucky-road-analysis.webp show the same Kentucky Route 8 view. Stack them in the same box for a horizontal reveal. The overlay is from the project's saved model result, not a fresh inference. Original photo: CaseGrillot, CC0, https://commons.wikimedia.org/wiki/File:Landslide_on_Kentucky_Route_8.jpg
+
+Existing SANKET logo and audience portraits are in web/public/branding and web/public/home. The district-officers, field-teams and planners WebP files are optimized encodings of the project's original PNGs.
+
+terrain-relief.webp and field-tap.webp are transparent, illustrative layers for the scroll sequence. Both were created using the built-in ImageGen tool and exported as WebP. They do not represent a measured terrain model or a specific field officer.
+
+Prompt for terrain-relief.webp
+A single premium photorealistic 3D cartographic relief diorama asset, isolated on a truly transparent canvas. A compact rectangular landscape tile seen from elevated three-quarter orthographic product angle, front-right edge visible, broad horizontal silhouette. A lush steep Garhwal mountain hillside with two ridgelines, realistically tiny moss-green forest canopy, a single recognizable thin winding gray hairpin road traversing the slope, one pale exposed soil roadcut. Precise cutaway sides reveal thin strata of ochre soil and stone. Natural but sophisticated museum-scale miniature, gentle studio light upper left, contact shading within relief only. Fill the canvas to the edges with only a small transparent margin. No pedestal, no tablet, no base plate, no words, no labels, no clouds or floating debris, no surrounding environment. This is an illustrative geographic terrain cutout to hover over an interactive district map. Landscape 3:2.
+
+Prompt for field-tap.webp
+Photoreal editorial studio cutout asset, isolated on a fully transparent canvas, no surface. A single Indian adult field worker's right hand and a short olive cotton field-jacket cuff and forearm enter the frame from the upper right edge. The index finger reaches diagonally down and left in a deliberate gentle touchscreen tap; the fingertip is the lowest point and is at about 22% from the left, 81% from the top. Other fingers relaxed and curled gently back, see back of hand and natural knuckle detail. Wrist and forearm meet right edge; no body or face. Viewed from a slightly elevated side angle, soft daylight, realistic human anatomy, clean silhouette. Horizontal 3:2 framing. No device, no other objects, no letters, no UI, no background or cast shadow. Intended as an alpha layer entering above the top-right of a SANKET field tablet during scroll.
+
+The font files for Archivo, Montserrat and Outfit are included with their Open Font License notices.

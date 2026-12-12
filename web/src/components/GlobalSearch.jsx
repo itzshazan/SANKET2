@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { IconSearch } from './icons.jsx';
 import HazardBadge from './HazardBadge.jsx';
 import { useLiveDistricts } from '../data/useLiveDistricts.js';
 
@@ -35,6 +36,7 @@ export default function GlobalSearch({ onSelectDistrict }) {
 
   return (
     <div ref={wrapRef} className="global-search">
+      <IconSearch width={18} height={18} aria-hidden="true" />
       <input
         type="search" enterKeyHint="search" placeholder="Search district or lat, lon…" value={query}
         onChange={(e) => { setQuery(e.target.value); setOpen(true); }}

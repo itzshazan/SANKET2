@@ -1,34 +1,29 @@
-/* ═══════════════════════════════════════════════
-   GOD'S EYE VIEW — Tactical Reconnaissance Console
-   Dark Sci-Fi UI: Glassmorphism, Neon HUD, Mil-Spec Telemetry
-   ═══════════════════════════════════════════════ */
-
-:root {
-  --gev-bg-dark: #011510;
-  --gev-glass-bg: rgba(1, 33, 26, 0.80);
-  --gev-glass-border: rgba(255, 255, 255, 0.1);
-  --gev-glass-border-hover: rgba(88, 237, 162, 0.45);
-  --gev-accent: #58eda2;
-  --gev-accent-dim: rgba(88, 237, 162, 0.15);
-  --gev-accent-glow: rgba(88, 237, 162, 0.45);
+/* Keep the globe controls legible over satellite imagery in both themes. */
+.tactical-globe-wrapper {
+  --gev-bg-dark: #061c10;
+  --gev-glass-bg: rgba(5, 46, 22, .9);
+  --gev-glass-border: rgba(222, 246, 231, .19);
+  --gev-glass-border-hover: #23c460;
+  --gev-accent: #86f0a9;
+  --gev-accent-dim: #23c46030;
+  --gev-accent-glow: #23c46050;
   --gev-flir: #ff4500;
   --gev-nvg: #33ff33;
   --gev-crt: #ffaa00;
   --gev-text-primary: #e8eaed;
   --gev-text-secondary: rgba(232, 234, 237, 0.65);
-  --gev-text-dim: rgba(232, 234, 237, 0.35);
+  --gev-text-dim: #b8d2be;
   --gev-font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
-  --gev-panel-radius: 14px;
-  --gev-btn-radius: 8px;
-}
-
-.tactical-globe-wrapper {
+  --gev-panel-radius: 20px;
+  --gev-btn-radius: 13px;
   position: relative;
   width: 100%;
-  height: calc(100vh - 65px);
+  height: 100%;
+  min-height: 490px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--gev-bg-dark);
-  font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+  font-family: var(--font-display);
   color: var(--gev-text-primary);
   user-select: none;
 }
@@ -220,26 +215,17 @@
 }
 
 .deck-item-btn.active {
-  background: rgba(88, 237, 162, 0.15);
-  border-color: var(--gev-accent);
-  color: #ffffff;
-  box-shadow: 0 0 14px rgba(88, 237, 162, 0.25);
+  background: var(--brand);
+  color: #052e16;
+  border-color: transparent;
 }
-
-.deck-item-btn .name {
-  font-weight: 600;
-  color: var(--gev-text-primary);
-}
-
-.deck-item-btn .sub {
-  font-size: 9px;
-  font-family: var(--gev-font-mono);
-  color: var(--gev-text-dim);
-  margin-top: 1px;
-}
+.deck-item-btn .name { font-size: 14px; font-weight: 600; }
+.deck-item-btn .sub { font-size: 12px; color: var(--gev-text-dim); margin-top: 1px; }
+.deck-item-btn.active .sub { color: #052e16; }
 
 /* Bottom Sensor Modes Dock */
 .tactical-sensor-dock {
+  max-width: calc(100% - 24px);
   position: absolute;
   bottom: 22px;
   left: 50%;
@@ -259,6 +245,7 @@
 }
 
 .dock-row {
+  overflow-x: auto;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -267,14 +254,11 @@
 .sensor-chip-btn {
   white-space: nowrap;
   padding: 8px 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--gev-btn-radius);
-  color: var(--gev-text-secondary);
-  font-family: var(--gev-font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  color: #def6e7;
+  font: 550 13px var(--font-display);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -289,34 +273,11 @@
 }
 
 .sensor-chip-btn.active {
-  background: rgba(88, 237, 162, 0.2);
-  border-color: var(--gev-accent);
-  color: #fff;
-  box-shadow: 0 0 16px var(--gev-accent-glow);
+  background: var(--brand);
+  border-color: transparent;
+  color: #052e16;
 }
 
-.sensor-chip-btn.active.flir {
-  background: rgba(255, 69, 0, 0.22);
-  border-color: var(--gev-flir);
-  color: #fff;
-  box-shadow: 0 0 16px rgba(255, 69, 0, 0.45);
-}
-
-.sensor-chip-btn.active.nvg {
-  background: rgba(51, 255, 51, 0.2);
-  border-color: var(--gev-nvg);
-  color: #fff;
-  box-shadow: 0 0 16px rgba(51, 255, 51, 0.45);
-}
-
-.sensor-chip-btn.active.crt {
-  background: rgba(255, 170, 0, 0.2);
-  border-color: var(--gev-crt);
-  color: #fff;
-  box-shadow: 0 0 16px rgba(255, 170, 0, 0.45);
-}
-
-/* Sub-Mode Pill Row */
 .submode-pill-row {
   display: flex;
   align-items: center;
@@ -529,7 +490,7 @@
 
 /* ---- phones: the globe stays visible; panels become strips and a bottom sheet ---- */
 @media (max-width: 760px) {
-  .tactical-globe-wrapper { height: calc(100dvh - 150px); min-height: 440px; border-radius: 12px; }
+  .tactical-globe-wrapper { min-height: 440px; border-radius: 12px; }
   .tactical-hud-topbar { top: 8px; left: 8px; right: 8px; padding: 6px 10px; }
   .hud-telemetry-readouts { gap: 10px; font-size: 10px; flex-wrap: wrap; }
   .hud-telemetry-readouts > :nth-child(n+3) { display: none; }

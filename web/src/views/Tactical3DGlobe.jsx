@@ -507,6 +507,7 @@ export default function Tactical3DGlobe({ role, goTo, selection, selectDistrict 
             <button
               key={p.id}
               className={`deck-item-btn ${activePreset === p.id ? 'active' : ''}`}
+              aria-pressed={activePreset === p.id}
               onClick={() => handleSelectPreset(p)}
             >
               <div>
@@ -524,45 +525,52 @@ export default function Tactical3DGlobe({ role, goTo, selection, selectDistrict 
         <div className="dock-row">
           <button
             className={`sensor-chip-btn ${activeSensor === 'normal' ? 'active' : ''}`}
+            aria-pressed={activeSensor === 'normal'}
             onClick={() => applySensorMode('normal')}
           >
-            🌐 Normal
+            Normal
           </button>
           <button
             className={`sensor-chip-btn flir ${activeSensor === 'thermal' ? 'active' : ''}`}
+            aria-pressed={activeSensor === 'thermal'}
             onClick={() => applySensorMode('thermal')}
           >
-            🔥 Thermal
+            Thermal
           </button>
           <button
             className={`sensor-chip-btn nvg ${activeSensor === 'surveillance' ? 'active' : ''}`}
+            aria-pressed={activeSensor === 'surveillance'}
             onClick={() => applySensorMode('surveillance')}
           >
-            🟢 Night vision
+            Night vision
           </button>
           <button
             className={`sensor-chip-btn crt ${activeSensor === 'retro' ? 'active' : ''}`}
+            aria-pressed={activeSensor === 'retro'}
             onClick={() => applySensorMode('retro')}
           >
-            📺 Retro
+            Retro
           </button>
           <button
             className={`sensor-chip-btn ${activeSensor === 'noir' ? 'active' : ''}`}
+            aria-pressed={activeSensor === 'noir'}
             onClick={() => applySensorMode('noir')}
           >
-            🎞️ Noir
+            Noir
           </button>
           <button
             className={`sensor-chip-btn ${activeSensor === 'snow' ? 'active' : ''}`}
+            aria-pressed={activeSensor === 'snow'}
             onClick={() => applySensorMode('snow')}
           >
-            ❄️ Snow
+            Snow
           </button>
           <button
             className={`sensor-chip-btn ${activeSensor === 'anime' ? 'active' : ''}`}
+            aria-pressed={activeSensor === 'anime'}
             onClick={() => applySensorMode('anime')}
           >
-            🎨 Cartoon
+            Cartoon
           </button>
         </div>
 

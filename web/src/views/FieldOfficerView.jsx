@@ -115,9 +115,8 @@ export default function FieldOfficerView() {
   }
 
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start', justifyContent: 'center' }}>
-      {/* Phone-framed form */}
-      <div style={{ width: 340, flex: 'none' }}>
+    <div className="field-layout">
+      <div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, fontWeight: 600, color: online ? 'var(--hazard-normal)' : 'var(--hazard-danger)' }}>
             {online ? <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'currentColor' }} /> : <IconWifiOff width={13} height={13} />}
@@ -130,13 +129,8 @@ export default function FieldOfficerView() {
           )}
         </div>
 
-        <div style={{
-          background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 18,
-          padding: '20px 18px', boxShadow: '0 8px 24px rgba(15,20,25,0.10)',
-        }}>
-          <div style={{ textAlign: 'center', marginBottom: 16 }}>
-            <div style={{ fontWeight: 700, fontSize: 14 }}>SANKET Field Report</div>
-          </div>
+        <div className="card">
+          <div className="card-head"><h2 className="card-title">New field report</h2></div>
 
           <div className="section-label">Location</div>
           <input className="select-control" list="sanket-district-list" placeholder="Village / road / landmark, district" style={{ width: '100%', marginBottom: 14 }} value={location} onChange={(e) => setLocation(e.target.value)} />
@@ -150,7 +144,7 @@ export default function FieldOfficerView() {
               <button
                 key={t}
                 className="btn"
-                style={{ fontSize: 11.5, padding: '5px 9px', borderColor: reportType === t ? 'var(--accent)' : undefined, color: reportType === t ? 'var(--accent)' : undefined }}
+                aria-pressed={reportType === t}
                 onClick={() => setReportType(t)}
               >
                 {t}
@@ -158,13 +152,13 @@ export default function FieldOfficerView() {
             ))}
           </div>
 
-          <div className="section-label">Photo / Video</div>
+          <div className="section-label">Photo</div>
           <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={handlePhoto} style={{ display: 'none' }} />
-          <button className="btn" style={{ width: '100%', justifyContent: 'center', marginBottom: 14, minHeight: photoUrl ? 120 : undefined, flexDirection: 'column', gap: 6 }} onClick={() => fileRef.current?.click()}>
+          <button className="upload-zone" style={{ marginBottom: 14 }} onClick={() => fileRef.current?.click()}>
             {photoUrl ? (
               <img src={photoUrl} alt="attached" style={{ maxWidth: '100%', maxHeight: 100, borderRadius: 6 }} />
             ) : (
-              <><IconCamera width={18} height={18} /> Upload Photo/Video</>
+              <><IconCamera width={18} height={18} /> Upload photo</>
             )}
           </button>
 
@@ -196,7 +190,8 @@ export default function FieldOfficerView() {
       </div>
 
       {/* Report cards / queue */}
-      <div style={{ width: 320, flex: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="field-queue">
+        <h2>Report activity</h2>
         {notice && (
           <div className="card" style={{ borderColor: 'var(--hazard-watch)', fontSize: 12, color: 'var(--hazard-watch)' }}>{notice}</div>
         )}

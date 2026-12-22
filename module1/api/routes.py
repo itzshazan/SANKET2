@@ -26,6 +26,7 @@ class PointRequest(BaseModel):
 
 
 @router.get("/health")
+@router.head("/health", include_in_schema=False)      # uptime monitors often send HEAD
 def health():
     return {
         "status": "ok",

@@ -489,3 +489,10 @@ def test_open_meteo_requests_go_through_the_cloudflare_relay_when_configured(mon
     monkeypatch.delenv("OPEN_METEO_RELAY_URL")                  # not configured: straight to Open-Meteo
     openmeteo.fetch_recent_days(30.4, 79.3, 3)
     assert seen == [("https://api.open-meteo.com/v1/forecast", {})]
+
+
+def test_health_answers_get_and_head_for_uptime_monitors():
+    client = TestClient(app)
+    assert client.get("/api/v1/module1/health").json()["status"] == "ok"
+    head = client.head("/api/v1/module1/health")
+    assert head.status_code == 200

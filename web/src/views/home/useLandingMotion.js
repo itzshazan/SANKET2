@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { animateHero } from './heroMotion.js';
+import { animateHero, HERO_END, showStaticReport } from './heroMotion.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 
@@ -176,6 +176,85 @@ function assembleSignals(timeline, grid, small) {
   ).to({}, { duration: 0.2 });
 }
 
+// Reuse the rotating disc itself. The two stages share a viewport during the
+// gap between their sticky intervals, without pinning or adding scroll length.
+function connectPortal(hero, portal, pinPosition) {
+  const from = hero.querySelector('.sn-stage');
+  const to = portal.querySelector('.sn-stage');
+  const disc = to.querySelector('.portal-disc');
+  const dot = disc.querySelector('b');
+  const ease = gsap.parseEase('power2.inOut');
+  const phase = (p, start, end) => ease(gsap.utils.clamp(0, 1, (p - start) / (end - start)));
+  const motion = { progress: 0 };
+  let target, active = false;
+
+  function reset() {
+    if (!active) return;
+    active = false;
+    to.classList.remove('sn-joining');
+    from.inert = false;
+    from.style.removeProperty('translate');
+    for (const prop of ['translate', '--wash', '--copy', '--icon', '--ring']) to.style.removeProperty(prop);
+    disc.style.removeProperty('translate');
+    disc.style.removeProperty('scale');
+  }
+  function update(self) {
+    const p = self.progress;
+    if (p <= 0 || p >= 1) return reset();
+    if (!active || !target) {
+      // Layout offsets exclude the transforms used by the next scroll timeline.
+      target = {
+        x: disc.offsetLeft + disc.offsetWidth / 2 - from.offsetLeft,
+        y: disc.offsetTop + disc.offsetHeight / 2,
+        diameter: dot.offsetWidth,
+        height: from.offsetHeight,
+        pin: pinPosition(),
+      };
+      active = true;
+      to.classList.add('sn-joining');
+    }
+    // Keep the stages aligned to native scroll even while GSAP eases the disc.
+    const remaining = (1 - p) * (self.end - self.start);
+    from.style.translate = '0 ' + Math.max(0, target.height - remaining) + 'px';
+    to.style.translate = '0 ' + -remaining + 'px';
+    from.inert = p > 0.22;
+    draw();
+  }
+  function draw() {
+    if (!active) return;
+    const p = motion.progress;
+    const { pin } = target;
+    // Enlarge over the green core first, then leave the fading terrain.
+    const move = phase(p, 0.25, 0.86);
+    const size = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, p / 0.74));
+    const dx = (pin.x - target.x) * (1 - move);
+    const dy = (pin.y - target.y) * (1 - move) + target.height * 0.026 * Math.sin(move * Math.PI);
+    disc.style.translate = dx + 'px ' + dy + 'px';
+    disc.style.scale = size + (1 - size) * pin.diameter / target.diameter;
+    to.style.setProperty('--wash', phase(p, 0.035, 0.42));
+    to.style.setProperty('--icon', phase(p, 0.12, 0.33));
+    to.style.setProperty('--ring', phase(p, 0.17, 0.54));
+    to.style.setProperty('--copy', phase(p, 0.32, 0.62));
+  }
+  gsap.to(motion, {
+    progress: 1,
+    ease: 'none',
+    onUpdate: draw,
+    scrollTrigger: {
+      trigger: portal,
+      start: 'top bottom',
+      end: 'top top',
+      scrub: 0.36,
+      onUpdate: update,
+      onRefresh(self) {
+        target = null;
+        update(self);
+      },
+    },
+  });
+  return reset;
+}
+
 export function useLandingMotion(root, setHint, setActive) {
   useGSAP(
     () => {
@@ -218,13 +297,16 @@ export function useLandingMotion(root, setHint, setActive) {
           endTrigger: section.id === 'platform' ? '#accuracy' : section,
           end: section.id === 'platform' ? 'top 48px' : 'bottom 48px',
           onToggle: (self) => {
+            // The animated hero has its own change from mint to white. A
+            // jump back from Use cases must not reset it to the opening tone.
+            if (section.id === 'start' && window.matchMedia('(min-height: 540px)').matches) return;
             if (self.isActive) setTone(section.dataset.tone);
           },
         });
       });
       ScrollTrigger.create({
         trigger: '.sn-portal',
-        start: 'top 75%',
+        start: () => window.innerHeight >= 540 ? 'top 38%' : 'top 75%',
         endTrigger: '.sn-close',
         end: 'top 75%',
         toggleClass: { targets: find('.sn-float,.sn-guide'), className: 'available' },
@@ -237,7 +319,7 @@ export function useLandingMotion(root, setHint, setActive) {
           motion: '(min-height: 540px)',
         },
         (context) => {
-          if (!context.conditions.motion) return;
+          if (!context.conditions.motion) return showStaticReport(find('.sn-hero')[0]);
           const small = context.conditions.small;
           const scrub = (trigger, smoothing = true) =>
             gsap.timeline({
@@ -250,14 +332,16 @@ export function useLandingMotion(root, setHint, setActive) {
                 invalidateOnRefresh: true,
               },
             });
-          const disposeHero = animateHero(find('.sn-hero')[0], small, setActive);
+          const hero = find('.sn-hero')[0];
+          const { dispose, pinPosition } = animateHero(hero, small, setActive);
+          const resetPortal = connectPortal(hero, find('.sn-portal')[0], pinPosition);
           ScrollTrigger.create({
             trigger: '.sn-hero',
             start: 'top top',
             end: 'bottom bottom',
             onUpdate: (self) => {
               if (self.isActive || self.progress === 0)
-                setTone(self.progress > 0.46 ? 'white' : 'mist');
+                setTone(self.progress * HERO_END > 0.46 ? 'white' : 'mist');
             },
           });
           // Scroll adds rotation while the lettering keeps turning at a steady pace.
@@ -333,7 +417,10 @@ export function useLandingMotion(root, setHint, setActive) {
                   .to(card.children, { opacity: 0.48 }, 0);
               });
           assembleSignals(scrub('.sn-signals', 0.55), find('.sn-tiles')[0], small);
-          return disposeHero;
+          return () => {
+            resetPortal();
+            dispose();
+          };
         },
       );
       media.add(

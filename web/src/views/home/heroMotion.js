@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { drawReportFallback, makeReportScreens, reportDistrict } from './reportScreens.js';
 import { districts, shadeRelief } from './terrain.js';
 
 const range = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -7,6 +8,8 @@ function smooth(x, a, b) {
   return t * t * (3 - 2 * t);
 }
 const degrees = Math.PI / 180;
+// 0–1 is the original hero. The reporting sequence continues on the same clock.
+export const HERO_END = 1.8;
 
 // All layers share one scroll coordinate. The two turns have a quiet interval
 // between them so the reader can pause on the side view of the mountains.
@@ -20,22 +23,41 @@ function pose(p, w, h, small) {
   const end = small ? Math.min(w * 0.874, h * 0.64) : Math.min(w * 0.47, h * 0.82);
   const low = h < 700;
   const mapCenter = low ? 0.547 : 0.565;
+  const t = range(p, 1, HERO_END);
+  const reveal = smooth(t, 0.029, 0.15);
+  const focus = smooth(t, 0.252, 0.403);
+  const review = smooth(t, 0.508, 0.612);
+  const unfold = smooth(t, 0.735, 0.825);
+  const relief = smooth(t, 0.805, 0.917);
+  const travel = smooth(t, 0.728, 0.946);
+  const pin = smooth(t, 0.867, 0.949);
+  const report = {
+    progress: t, opening: reveal, focus, review, unfold, travel, pin,
+    expose: 0.82 * smooth(t, 0.484, 0.508) * (1 - smooth(t, 0.508, 0.551)),
+    lock: smooth(t, 0.365, 0.457),
+    shutter: smooth(t, 0.468, 0.505),
+    confirmed: smooth(t, 0.931, 0.986),
+    send: smooth(t, 0.68, 0.751),
+  };
+  const originalTilt = small ? 40 + 17 * rise - 37 * swing : 42 + 16 * rise - 32 * swing;
   return {
-    x: w * (small ? 0.5 : 0.5 + 0.157 * rise + 0.054 * swing + 0.011 * zoom),
+    report,
+    x: w * (small ? 0.5 : 0.5 + 0.157 * rise + 0.054 * swing + 0.011 * zoom - 0.018 * reveal),
     y:
       h *
       (small
         ? 0.515 +
           ((low ? 0.66 : 0.625) - 0.515) * side +
           (mapCenter - 0.515) * swing +
-          0.074 * smooth(p, 0.863, 0.929)
-        : 0.752 - 0.138 * rise + 0.055 * swing),
-    size: initial * (1 - rise) + middle * side + end * swing,
-    tilt: small ? 40 + 17 * rise - 37 * swing : 42 + 16 * rise - 32 * swing,
-    turn: 13 + 33 * rise + 4 * zoom - 54 * swing,
+          0.074 * smooth(p, 0.863, 0.929) - (low ? 0 : 0.052) * reveal +
+          (low || w > h * 0.6 ? 0.078 : 0.022) * unfold
+        : 0.752 - 0.138 * rise + 0.055 * swing - 0.11 * reveal),
+    size: initial * (1 - rise) + middle * side + end * swing + end * (small ? -0.04 : 0.048) * reveal,
+    tilt: originalTilt * (1 - reveal) + 24 * reveal - 13 * focus - 4 * review + 35 * relief,
+    turn: 13 + 33 * rise + 4 * zoom - 54 * swing + 14 * reveal - 13 * focus + 5 * review + 11 * relief,
     foot: smooth(p, 0.1, 0.225) - smooth(p, 0.44, 0.551),
-    relief: 1 - smooth(p, 0.42, 0.575),
-    road: smooth(p, 0.87, 0.919),
+    relief: 1 - smooth(p, 0.42, 0.575) + relief,
+    road: smooth(p, 0.87, 0.919) * (1 - smooth(t, 0.15, 0.18)),
     wipe: smooth(p, 0.913, 0.975),
   };
 }
@@ -57,6 +79,50 @@ function project({ u, v }, state) {
   };
 }
 
+async function loadReportScreens(section, signal) {
+  const photos = Array.from(section.querySelectorAll('.sn-field-act img'));
+  await Promise.all(photos.map(img => {
+    img.loading = 'eager';
+    return img.decode();
+  }));
+  await document.fonts.ready;
+  if (!signal.aborted) return makeReportScreens(...photos);
+}
+
+// The existing short landscape layout presents the story as static steps.
+// Use the same camera, attachment and pin as the animated tablet.
+export function showStaticReport(section) {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const frames = section.querySelectorAll('.sn-field-still');
+  async function paint() {
+    const screens = await loadReportScreens(section, signal);
+    if (!screens) return;
+    const map = section.querySelector('.sn-basemap');
+    for (const [i, frame] of frames.entries()) {
+      if (i === 2) {
+        const response = await fetch(map.dataset.source, { signal });
+        if (!response.ok) return;
+        const data = new Uint8Array(await response.arrayBuffer());
+        if (signal.aborted) return;
+        shadeRelief(map, data);
+      }
+      drawReportFallback(frame, screens, i + 1, map);
+      frame.classList.add('ready');
+    }
+  }
+  paint().catch(error => {
+    if (!signal.aborted) console.warn('Field report preview is unavailable.', error);
+  });
+  return () => {
+    controller.abort();
+    frames.forEach(frame => {
+      frame.classList.remove('ready');
+      frame.width = frame.height = 0;
+    });
+  };
+}
+
 export function animateHero(section, small, select) {
   const get = (s) => section.querySelector(s);
   const stage = get('.sn-stage'),
@@ -69,6 +135,45 @@ export function animateHero(section, small, select) {
   const fallback = get('.sn-standin'),
     hand = get('.sn-hand'),
     shadow = get('.sn-ground');
+  const fieldFallback = get('.sn-report-fallback');
+  const fieldHit = get('.sn-field-hit');
+  // Taps advance the same scroll animation as a wheel or swipe.
+  const actions = [
+    { u: 0.672, v: 0.665, width: 0.15, height: 0.085, next: 1.365, label: 'Open the camera in the demo' },
+    { u: 0.9, v: 0.5, width: 0.104, height: 0.104, next: 1.495, label: 'Take the sample photo' },
+    { u: 0.755, v: 0.856, width: 0.37, height: 0.08, next: 1.795, label: 'Send the sample report in the demo' },
+  ];
+  let screens, loadingScreens = false, fallbackFrame = -1, currentAction;
+  function positionFieldControl(state) {
+    const { opening, focus, review, progress } = state.report;
+    let action;
+    if (screens && opening === 1) {
+      if (focus === 0) action = actions[0];
+      else if (focus === 1 && progress < 0.508) action = actions[1];
+      else if (review === 1 && progress < 0.728) action = actions[2];
+    }
+    if (currentAction !== action) {
+      currentAction = action;
+      fieldHit.hidden = !action;
+      if (action) fieldHit.setAttribute('aria-label', action.label);
+    }
+    if (!action) return;
+    const { x, y } = project(action, state);
+    fieldHit.style.width = Math.max(44, state.size * action.width) + 'px';
+    fieldHit.style.height = Math.max(44, state.size * action.height) + 'px';
+    fieldHit.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%, -50%) rotate(' + -state.turn + 'deg)';
+  }
+  async function prepareReport() {
+    loadingScreens = true;
+    try {
+      screens = await loadReportScreens(section, abort.signal);
+      if (!screens) return;
+      tablet?.setReportScreens(screens);
+      schedule();
+    } catch (error) {
+      if (!disposed) console.warn('Field report media is unavailable.', error);
+    }
+  }
   const prints = [get('.print-left'), get('.print-right')];
   const abort = new AbortController();
   const progress = { value: 0 },
@@ -88,6 +193,7 @@ export function animateHero(section, small, select) {
     if (disposed || !base) return;
     const p = progress.value;
     const state = pose(p, w, h, small);
+    if (p > 0.48 && !loadingScreens) prepareReport();
     const drift = 1 - smooth(p, 0.03, 0.15);
     state.turn += pointer.x * drift * 3;
     state.tilt += pointer.y * drift * 3;
@@ -126,6 +232,15 @@ export function animateHero(section, small, select) {
       analysis.style.clipPath = 'inset(0 ' + (100 - wipe * 100) + '% 0 0)';
       get('.sn-relief').style.opacity = 1 - smooth(p, 0.055, 0.14);
       fallback.style.opacity = smooth(p, 0.055, 0.14);
+      const { opening, focus, review, unfold } = state.report;
+      const index = unfold > 0.5 ? 3 : review > 0 ? 2 : focus > 0.5 ? 1 : 0;
+      const detail = index === 1 ? state.report.lock : index === 3 ? state.report.confirmed : 0;
+      const frameId = index * 100 + Math.round(detail * 40);
+      if (screens && frameId !== fallbackFrame) {
+        drawReportFallback(fieldFallback, screens, index, map, state.report);
+        fallbackFrame = frameId;
+      }
+      fieldFallback.style.opacity = screens ? opening : 0;
     }
     const targets = districts.map((d) => project(d, state));
     const opacity = smooth(p, 0.535, 0.587) * (1 - smooth(p, 0.857, 0.895));
@@ -145,6 +260,22 @@ export function animateHero(section, small, select) {
       pin.style.visibility = opacity > 0.01 ? 'visible' : 'hidden';
       pin.style.pointerEvents = opacity > 0.65 && p >= 0.598 ? 'auto' : 'none';
       pin.tabIndex = opacity > 0.65 && p >= 0.598 ? 0 : -1;
+    }
+    positionFieldControl(state);
+    if (p > 1) {
+      const t = state.report.progress;
+      const send = t > 0.581;
+      // Use the very same projection as the district taps, including on narrow screens.
+      const point = project(send ? { u: 0.91, v: 0.856 } : { u: 0.9, v: 0.5 }, state);
+      const reach = send
+        ? smooth(t, 0.621, 0.692) * (1 - smooth(t, 0.708, 0.77))
+        : smooth(t, 0.458, 0.485) * (1 - smooth(t, 0.508, 0.574));
+      const x = point.x + size * 0.34 * (1 - reach);
+      const y = point.y - size * 0.15 * (1 - reach);
+      hand.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) translate(-20.7%, -83.75%)';
+      hand.style.opacity = Math.min(1, reach * 2);
+      hand.style.visibility = reach > 0 ? 'visible' : 'hidden';
+      return;
     }
     const first = smooth(p, 0.654, 0.705),
       second = smooth(p, 0.747, 0.795);
@@ -245,6 +376,7 @@ export function animateHero(section, small, select) {
     const { makeTablet } = await import('./fieldTablet.js');
     if (disposed) return;
     tablet = makeTablet({ canvas, map, heights, photo, analysis, compact: small });
+    if (screens) tablet.setReportScreens(screens);
     resize();
     viewport.classList.add('has-webgl');
   }
@@ -291,7 +423,7 @@ export function animateHero(section, small, select) {
     },
   });
   timeline
-    .to(progress, { value: 1, duration: 1, onUpdate: render }, 0)
+    .to(progress, { value: HERO_END, duration: HERO_END, onUpdate: render }, 0)
     .to(
       get('.sn-poster'),
       { yPercent: -33, autoAlpha: 0, duration: 0.096, ease: 'power1.inOut' },
@@ -333,14 +465,41 @@ export function animateHero(section, small, select) {
     .to(get('.sn-reading'), { autoAlpha: 1, y: 0, duration: 0.04 }, 0.597)
     .to(get('.act-touch'), { autoAlpha: 0, y: -18, duration: 0.046 }, 0.852)
     .to(get('.act-road'), { autoAlpha: 1, y: 0, duration: 0.053 }, 0.895)
-    .to(get('.sn-result'), { autoAlpha: 1, duration: 0.038 }, 0.958);
-  return () => {
+    .to(get('.sn-result'), { autoAlpha: 1, duration: 0.038 }, 0.958)
+    .to(get('.act-road'), { autoAlpha: 0, y: -18, duration: 0.052 }, 1.038);
+  on(fieldHit, 'click', () => {
+    if (!currentAction) return;
+    const { start, end } = timeline.scrollTrigger;
+    window.scrollTo({ top: start + (end - start) * currentAction.next / HERO_END, behavior: 'smooth' });
+  });
+  const acts = section.querySelectorAll('.sn-field-act');
+  const times = [1.094, 1.269, 1.433, 1.633];
+  acts.forEach((act, i) => {
+    timeline.to(act, { autoAlpha: 1, y: 0, duration: 0.048, ease: 'power2.out' }, times[i]);
+    if (i + 1 < acts.length) {
+      timeline.to(act, { autoAlpha: 0, y: -16, duration: 0.04 }, times[i + 1] - 0.04);
+    }
+  });
+  function pinPosition() {
+    const state = pose(HERO_END, w, h, small);
+    const pin = tablet?.projectPin();
+    if (!pin) {
+      const point = project(reportDistrict, state);
+      return { ...point, diameter: state.size * 0.032 };
+    }
+    // NDC runs from -1 to +1 over the square WebGL canvas.
+    const half = state.size * 0.75;
+    return { x: state.x + half * pin.x, y: state.y - half * pin.y, diameter: 2 * half * pin.radius };
+  }
+  function dispose() {
     disposed = true;
     observer.disconnect();
     abort.abort();
     prints.forEach((print) => print.style.removeProperty('translate'));
     cancelAnimationFrame(frame);
     tablet?.dispose();
+    fieldHit.hidden = true;
     viewport.classList.remove('has-webgl', 'has-relief');
-  };
+  }
+  return { dispose, pinPosition };
 }

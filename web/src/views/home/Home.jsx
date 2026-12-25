@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Brand from '../../components/Brand.jsx';
-import { IconMap, IconCloudRain, IconActivity, IconMapPin } from '../../components/icons.jsx';
+import { IconMap, IconCloudRain, IconActivity, IconMapPin, IconCamera } from '../../components/icons.jsx';
 import { useLiveDistricts } from '../../data/useLiveDistricts.js';
 import { SEVERITY } from '../../data/catalog.js';
 import { module1Api } from '../../services/module1Api.js';
@@ -260,8 +260,8 @@ const cases = [
     'Capture a photo and its GPS location in the field. Reports wait on the phone when reception drops and sync when service returns.',
     ['Field teams', 'Photo + GPS', 'Offline reports'],
     'field-officer',
-    media + 'field-teams.webp',
-    'Field teams inspecting hillside conditions',
+    homeAssets + 'reporting/officer.webp',
+    'Field officer photographing a blocked road',
   ],
   [
     'Historical analysis',
@@ -349,6 +349,11 @@ function UseCases({ goTo }) {
               <div className="sn-case-console">
                 <Tablet label={tag}>
                   {file ? <img loading="lazy" src={file} alt={alt} /> : <Comparison />}
+                  {route === 'field-officer' && (
+                    <button className="sn-replay-report" onClick={() => jump('field-reporting', 'instant')}>
+                      <IconCamera aria-hidden="true" /> See the reporting steps
+                    </button>
+                  )}
                 </Tablet>
               </div>
             </article>
@@ -657,13 +662,13 @@ export default function Home({ goTo, onDashboard, signedIn }) {
   // The lazy homepage can mount after React Router has tried to restore a fragment.
   useEffect(() => {
     if (!window.location.hash || window.scrollY !== 0) return;
-    const target = document.getElementById(window.location.hash.slice(1));
-    if (target && root.current.contains(target)) target.scrollIntoView({ behavior: 'instant' });
+    const id = window.location.hash.slice(1);
+    if (root.current.contains(document.getElementById(id))) jump(id, 'instant');
   }, []);
   return (
     <main className="sn-home" ref={root}>
       <Header {...{ onDashboard, goTo, signedIn }} />
-      <Hero {...{ onDashboard, live, active, setActive }} />
+      <Hero {...{ onDashboard, live, active, setActive, goTo }} />
       <Workflow />
       <Platform goTo={goTo} live={live} />
       <Evidence goTo={goTo} />

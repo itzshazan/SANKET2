@@ -1,4 +1,5 @@
 import './hero.css';
+import FieldStory from './FieldStory.jsx';
 import React from 'react';
 import { districts } from './terrain.js';
 import {
@@ -16,8 +17,11 @@ import {
 export const homeAssets = (import.meta.env.BASE_URL || '/') + 'home/';
 export const media = homeAssets + 'motion-assets/';
 
-export function jump(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+export function jump(id, behavior = 'smooth') {
+  const target = id === 'field-reporting' && window.matchMedia('(max-height: 539px)').matches
+    ? document.querySelector('.sn-field-act')
+    : document.getElementById(id);
+  target?.scrollIntoView({ behavior });
 }
 
 export function ArrowUpRight() {
@@ -169,9 +173,10 @@ function DistrictReading({ live, active, setActive }) {
   );
 }
 
-export function Hero({ onDashboard, live, active, setActive }) {
+export function Hero({ onDashboard, live, active, setActive, goTo }) {
   return (
     <section id="start" className="sn-hero sn-track" data-tone="mist" aria-labelledby="sn-title">
+      <div id="field-reporting" aria-hidden="true" />
       <div className="sn-stage">
         <div className="sn-wash" />
         <Loops />
@@ -199,7 +204,7 @@ export function Hero({ onDashboard, live, active, setActive }) {
             <canvas
               className="sn-model"
               role="img"
-              aria-label="SANKET tablet showing the north-western Himalayas in relief, followed by a road analysis"
+              aria-label="SANKET tablet showing the north-western Himalayas in relief, followed by a road analysis and a 3D field reporting example"
             />
             <div className="sn-standin">
               <div>
@@ -218,6 +223,7 @@ export function Hero({ onDashboard, live, active, setActive }) {
                   src={media + 'kentucky-road-analysis.webp'}
                   alt="Model overlay on the road"
                 />
+                <canvas className="sn-report-fallback" aria-hidden="true" />
               </div>
             </div>
             <img
@@ -241,6 +247,7 @@ export function Hero({ onDashboard, live, active, setActive }) {
             ))}
           </div>
           <img className="sn-hand" src={media + 'field-tap.webp'} alt="" aria-hidden="true" />
+          <button className="sn-field-hit" type="button" hidden />
         </div>
         <div className="sn-intro">
           <p>
@@ -284,6 +291,9 @@ export function Hero({ onDashboard, live, active, setActive }) {
             loading="lazy"
           />
         </div>
+        <FieldStory media={homeAssets + 'reporting/'}>
+          <Action onClick={() => goTo('field-officer')}>Open field tools</Action>
+        </FieldStory>
       </div>
     </section>
   );

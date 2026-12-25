@@ -16,6 +16,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { makeReportScene } from './reportScene.js';
 import { width, height } from './terrain.js';
 
 const displayWidth = 2.8,
@@ -141,6 +142,7 @@ export function makeTablet({ canvas, map, heights, photo, analysis, compact }) {
   });
   let resolution = 0;
   let previous = null;
+  let reporting;
   return {
     resize(size) {
       const pixels = Math.min(
@@ -152,7 +154,11 @@ export function makeTablet({ canvas, map, heights, photo, analysis, compact }) {
         renderer.setSize(pixels, pixels, false);
       }
     },
-    render({ tilt, turn, relief, foot, road, wipe }) {
+    setReportScreens(screens) {
+      reporting = makeReportScene(body, terrain, screens, { pearl, silver, rubber, lens });
+      previous = null;
+    },
+    render({ tilt, turn, relief, foot, road, wipe, report }) {
       // Pin movement alone doesn't require another GPU draw.
       const pose = [
         resolution,
@@ -162,6 +168,7 @@ export function makeTablet({ canvas, map, heights, photo, analysis, compact }) {
         foot,
         road,
         wipe,
+        report.progress,
         photo.naturalWidth,
         analysis.naturalWidth,
       ];
@@ -181,7 +188,11 @@ export function makeTablet({ canvas, map, heights, photo, analysis, compact }) {
           texture.repeat.x = wipe;
         }
       }
+      reporting?.update(report);
       renderer.render(scene, camera);
+    },
+    projectPin() {
+      return reporting?.projectPin(camera);
     },
     dispose() {
       const resources = new Set();

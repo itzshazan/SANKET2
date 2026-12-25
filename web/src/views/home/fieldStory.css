@@ -1,0 +1,127 @@
+/* 360svh for the original sequence, then 288svh for reporting and one sticky viewport. */
+.sn-hero {
+  position: relative;
+}
+@media (min-height: 540px) {
+  .sn-home .sn-hero {
+    height: 748svh;
+  }
+  #field-reporting {
+    position: absolute;
+    top: 414svh;
+    pointer-events: none;
+  }
+  .sn-home .sn-field-act {
+    top: 30%;
+    width: 37%;
+  }
+  .sn-field-act h2 {
+    text-wrap: balance;
+  }
+}
+.sn-field-act .sn-action {
+  margin-top: 20px;
+}
+.sn-report-fallback {
+  opacity: 0;
+}
+.sn-field-act .sn-static-frame {
+  object-fit: cover;
+  aspect-ratio: 1.64;
+  object-position: 50% 18.5%;
+}
+@media (max-width: 767px) and (min-height: 540px) {
+  .sn-home .sn-field-act {
+    width: calc(100% - 40px);
+    top: max(76px, 15svh);
+  }
+  .sn-field-act .sn-action {
+    margin-top: 10px;
+  }
+}
+@media (max-height: 539px) {
+  .sn-field-act {
+    scroll-margin-top: 84px;
+  }
+  .sn-field-act .sn-field-hint,
+  .sn-field-act .sn-field-still:not(.ready),
+  .sn-field-act:has(.sn-field-still.ready) img {
+    display: none;
+  }
+}
+
+.sn-home .sn-screen .sn-replay-report {
+  position: absolute;
+  inset: auto auto 4.5cqw 4.5cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.78em 1.15em;
+  border-radius: 99px;
+  background: white;
+  color: var(--ink);
+  font: 650 clamp(12px, 3.1cqw, 16px)/1.2 var(--display);
+  box-shadow: 0 4px 18px #052e1633;
+}
+.sn-home .sn-screen .sn-replay-report:hover {
+  background: var(--mist);
+}
+.sn-replay-report svg {
+  width: 1.3em;
+  height: 1.3em;
+  color: var(--deep);
+}
+
+.sn-home .sn-field-hit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  touch-action: manipulation;
+  border-radius: 99px;
+  transition: box-shadow 160ms ease;
+}
+@media (hover: hover) {
+  .sn-home .sn-field-hit:hover {
+    box-shadow: 0 0 0 2px white, 0 0 0 5px #23c460c4;
+  }
+}
+
+/* The pin grows into the real How it works disc. Its own lettering keeps
+   rotating, including when scrolling backwards through the transition. */
+.sn-portal .sn-joining {
+  background: rgb(255 255 255 / var(--wash));
+  pointer-events: none;
+}
+.sn-joining .portal-copy > * {
+  opacity: var(--copy);
+}
+.sn-joining .portal-copy {
+  translate: 0 calc((1 - var(--copy)) * 28px);
+}
+.sn-joining .portal-halo,
+.sn-joining .portal-lettering {
+  opacity: var(--ring);
+}
+.sn-joining .portal-disc svg {
+  opacity: var(--icon);
+}
+
+/* Leave the rotating letters clear of the floating dashboard button. */
+@media (max-width: 767px) and (min-height: 540px) {
+  .sn-home .sn-portal .sn-stage {
+    padding-bottom: 74px;
+  }
+}
+@media (max-width: 767px) and (min-height: 540px) and (max-height: 720px) {
+  .sn-home .portal-copy h2 {
+    margin-block: 8px;
+    font-size: min(9.2vw, 2.3rem);
+  }
+  .sn-home .portal-copy p {
+    font-size: 0.9rem;
+  }
+  .sn-home .portal-disc {
+    width: min(59vw, 100svh - 360px, 300px);
+  }
+}

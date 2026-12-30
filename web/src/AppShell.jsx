@@ -14,6 +14,7 @@ const VIEWS = {
   monitor: lazy(() => import('./views/RiskMonitoring.jsx')),
   'tactical-3d': lazy(() => import('./views/Tactical3DGlobe.jsx')),
   history: lazy(() => import('./views/HistoricalBacktesting.jsx')),
+  satellite: lazy(() => import('./views/SatelliteScars.jsx')),
   infra: lazy(() => import('./views/Infrastructure.jsx')),
   alerts: lazy(() => import('./views/Alerts.jsx')),
   reports: lazy(() => import('./views/Reports.jsx')),

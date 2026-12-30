@@ -27,6 +27,7 @@ const TABS = [
   ['Live Monitor', 'One district in detail: rainfall windows, soil moisture, the reason for the level, landslide confidence, every hotspot, and the last 7/14/30 days.'],
   ['3D Tactical Globe', 'The same live levels on a 3D satellite globe, with camera presets for the main landslide belts.'],
   ['Historical Analysis', 'Real past disasters replayed on ERA5 rainfall: how early the rule and the model would have warned.'],
+  ['Satellite Scars', 'Satellite images from before and after real landslides on a 3D hill, with the scars our segmentation model finds, and every place where it was right or wrong.'],
   ['Infrastructure', 'Hospitals, schools, roads, bridges and helipads from OpenStreetMap around each district centre.'],
   ['Road Blockage', 'Upload a road photo: a CNN trained on real photos marks the road and what covers it, and reports how much of the road width is blocked.'],
   ['Alerts', 'Incident log for officers, plus field reports sent from the Field Officer View.'],

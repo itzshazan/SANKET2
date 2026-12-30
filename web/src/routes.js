@@ -21,6 +21,7 @@ export const ROUTES = [
   { id: 'monitor',       path: '/monitor',       label: 'Live Monitor',        title: 'Live Monitor',        roles: [DISTRICT], district: true },
   { id: 'tactical-3d',   path: '/tactical-3d',   label: '3D Tactical Globe',   title: '3D Tactical Globe',   roles: [DISTRICT] },
   { id: 'history',       path: '/history',       label: 'Historical Analysis', title: 'Historical Analysis', roles: [DISTRICT] },
+  { id: 'satellite',     path: '/satellite',     label: 'Satellite Scars',     title: 'Satellite Scars',     roles: ALL },
   { id: 'infra',         path: '/infra',         label: 'Infrastructure',      title: 'Infrastructure',      roles: [DISTRICT], district: true },
   { id: 'road-blockage', path: '/road-blockage', label: 'Road Blockage',       title: 'Road Blockage',       roles: ALL },
   { id: 'alerts',        path: '/alerts',        label: 'Alerts',              title: 'Alerts',              roles: ALL },

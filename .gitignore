@@ -145,3 +145,8 @@ Thumbs.db:encryptable
 
 # Module 3 road-photo model weights: python -m module3.download_weights
 module3/saved_models/
+
+# Module 2: the trained model (module2/models/) is committed; training checkpoints are not
+module2/models/*.pt
+module2_output/
+module2_data/

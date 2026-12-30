@@ -145,3 +145,8 @@ Thumbs.db:encryptable
 
 # Module 3 pretrained scene model (237 MB): python -m module3.download_weights
 module3/saved_models/upernet_convnext_tiny_ade20k/
+
+# Module 2: the trained model (module2/models/) is committed; training checkpoints are not
+module2/models/*.pt
+module2_output/
+module2_data/

@@ -1,0 +1,6 @@
+# Module 2 (satellite landslide scars): only for building the page data, not needed by the API server.
+#   python -m module2.build_places
+-r requirements.txt
+rasterio>=1.4              # reads the Sentinel-2 images
+contourpy>=1.2             # smooth scar outlines
+onnxruntime>=1.20          # runs module2/models/scar_model.onnx

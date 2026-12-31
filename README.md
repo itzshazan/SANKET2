@@ -113,7 +113,7 @@ python -m uvicorn module1.api.main:app --host 0.0.0.0 --port 8000 --reload --tim
 
 `requirements.txt` alone is enough to run the API (what a small server needs); `requirements-road.txt` adds the
 optional road-photo model. The **Satellite Scars** page needs nothing extra: its results are saved in the project.
-To analyse a new landslide, install `requirements-scars.txt` and follow [module2/README.md](module2/README.md).
+To scan new places, install `requirements-module2.txt` and follow [module2/README.md](module2/README.md).
 
 - **Backend Base URL:** [http://localhost:8000](http://localhost:8000)
 - **Interactive Swagger Docs:** [http://localhost:8000/docs](http://localhost:8000/docs)
@@ -244,7 +244,7 @@ Bi-temporal Sentinel-2 imagery → semantic segmentation of new landslide scars.
 - **Day-1 risk check:** print per-band min/max from our actual `.h5` copy before trusting any published normalisation constants. Mismatched normalisation is the top silent-failure mode.
 - **Input stack:** the 14 provided bands; add NDVI-difference (pre vs post) for live inference
 - **Output:** scar polygons with area, centroid, confidence
-- **Status:** a first version is built in [`module2/`](module2/README.md): U-Net++ (ResNet-34), 9 bands, test F1 0.59 (below the target). An officer confirms each scar; nothing is added to training automatically yet.
+- **Status:** a first version is built in [`module2/`](module2/README.md): U-Net++ (ResNet-34), 9 bands, test F1 0.59 (below the target). The Satellite Scars page shows 4 past landslides in 3D and new marks on the 105 watched slopes. A person must check every mark; nothing is added to the inventory or to training automatically yet.
 - **The loop:** detected scars → auto-append to inventory → nightly susceptibility retrain. **Our signature feature.**
 
 ### CV-3 · Road-blockage & connectivity assessment

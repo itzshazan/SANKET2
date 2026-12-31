@@ -3,7 +3,7 @@ import { IconActivity, IconInfo } from '../components/icons.jsx';
 import HazardBadge from '../components/HazardBadge.jsx';
 import { HAZARD_META } from '../data/catalog.js';
 import { module1Api } from '../services/module1Api.js';
-import ModelFigures, { ScarFigures } from '../components/ModelFigures.jsx';
+import ModelFigures from '../components/ModelFigures.jsx';
 
 // "Data & Model": what every number comes from, how levels and confidence are decided, how to
 // use the app, and emergency numbers. Replaces the old Settings and Help tabs.
@@ -27,9 +27,9 @@ const TABS = [
   ['Live Monitor', 'One district in detail: rainfall windows, soil moisture, the reason for the level, landslide confidence, every hotspot, and the last 7/14/30 days.'],
   ['3D Tactical Globe', 'The same live levels on a 3D satellite globe, with camera presets for the main landslide belts.'],
   ['Historical Analysis', 'Real past disasters replayed on ERA5 rainfall: how early the rule and the model would have warned.'],
+  ['Satellite Scars', 'Satellite images from before and after real landslides on a 3D hill, with the scars our segmentation model finds, and every place where it was right or wrong.'],
   ['Infrastructure', 'Hospitals, schools, roads, bridges and helipads from OpenStreetMap around each district centre.'],
   ['Road Blockage', 'Upload a road photo: a CNN trained on real photos marks the road and what covers it, and reports how much of the road width is blocked.'],
-  ['Satellite Scars', 'Satellite images from before and after past landslides. A trained model marks possible scars and an officer confirms or rejects each one.'],
   ['Alerts', 'Incident log for officers, plus field reports sent from the Field Officer View.'],
   ['Reports', 'A printable / CSV situation report for one district, built from the live data.'],
   ['Field Officer View', 'Report a crack, slide or blocked road with photo and device GPS. Works offline and sends when back online.'],
@@ -95,7 +95,6 @@ export default function DataModel({ language }) {
             <Row name="Monitoring hotspots">{sources.hotspots.source}</Row>
             <Row name="Landslide records">{!sources.landslide_inventory.loaded ? 'Not loaded' : Object.entries(sources.landslide_inventory.records_by_source || {})
               .map(([k, n]) => <div key={k}>{k.replace(/\.csv$/, '').replace(/_/g, ' ')}: <b>{n.toLocaleString()}</b></div>)}</Row>
-            {sources.satellite_scars && <Row name="Satellite scars">{sources.satellite_scars.source}<br />{sources.satellite_scars.places} past landslides checked, {sources.satellite_scars.marked} marks, {sources.satellite_scars.confirmed} confirmed</Row>}
           </div>
         )}
       </Section>
@@ -140,10 +139,6 @@ export default function DataModel({ language }) {
 
       <Section title="Original hourly model evaluation graphs" sub="Click a graph to enlarge it.">
         <ModelFigures />
-      </Section>
-
-      <Section title="Satellite scar model" sub="Finds landslide scars after an event. Click a graph to enlarge it.">
-        <ScarFigures />
       </Section>
 
       <Section title="Rainfall thresholds used for the level">

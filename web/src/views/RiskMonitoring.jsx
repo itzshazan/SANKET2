@@ -251,7 +251,6 @@ export default function RiskMonitoring({ selection, selectDistrict }) {
                         <td title={hist.status === 'live' ? Object.entries(hist.by_source || {}).map(([k, n]) => `${k}: ${n}`).join(' · ') || 'none within 10 km' : hist.reason || ''}>
                           {hist.status === 'live'
                             ? <><b>{hist.count}</b>{hist.latest_year ? <span style={{ color: 'var(--text-muted)' }}> · latest {hist.latest_year}</span> : null}
-                                {h.satellite_scars?.count ? <div style={{ color: 'var(--text-muted)' }}>{h.satellite_scars.count} confirmed from satellite</div> : null}
 </>
                             : <span style={{ color: 'var(--text-dim)' }}>no inventory loaded</span>}
                         </td>

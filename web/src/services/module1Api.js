@@ -64,11 +64,6 @@ export const module1Api = {
   adminUpdateUser: (id, change) =>
     apiClient.request(`${API}/admin/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(change), timeoutMs: 15000 }),
 
-  // Module 2: landslide scars in satellite images, and the officer's decision on each one
-  getScars: () => safe(apiClient.get(`${API}/scars`, { timeoutMs: 15000 })),
-  decideScar: (scarId, decision) =>
-    safe(apiClient.request(`${API}/scars/decision`, { method: 'PUT', body: JSON.stringify({ scar_id: scarId, decision }), timeoutMs: 8000 })),
-
   // Module 3 (experimental): road blockage from a photo
   getRoadBlockageModel: () => safe(apiClient.get(`${API}/road-blockage/model`, { timeoutMs: 60000 })),
   // multipart upload; resolves to the result, or { error } with the server's reason

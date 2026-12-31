@@ -23,8 +23,8 @@ const ICONS = {
 };
 
 const GROUPS = [
-  ['Monitoring', ['overview', 'monitor', 'tactical-3d', 'history']],
-  ['Operations', ['infra', 'road-blockage', 'satellite-scars', 'alerts', 'field-officer']],
+  ['Monitoring', ['overview', 'monitor', 'tactical-3d', 'satellite-scars', 'history']],
+  ['Operations', ['infra', 'road-blockage', 'alerts', 'field-officer']],
   ['Resources', ['reports', 'data-model', 'admin']],
 ];
 

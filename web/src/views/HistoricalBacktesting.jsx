@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from 'recharts';
 import HazardBadge from '../components/HazardBadge.jsx';
 import { module1Api } from '../services/module1Api.js';
@@ -24,9 +23,6 @@ export default function HistoricalBacktesting() {
   const [selectedId, setSelectedId] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [retry, setRetry] = useState(0);
-  const [satellite, setSatellite] = useState([]);       // events that have before/after satellite images
-
-  useEffect(() => { module1Api.getScars().then((r) => setSatellite((r?.places || []).map((p) => p.id))); }, []);
 
   useEffect(() => {
     let alive = true;
@@ -116,9 +112,7 @@ export default function HistoricalBacktesting() {
           <div className="card">
             <div className="card-head"><div>
               <div className="card-title">{rep.name}: the week before</div>
-            </div>
-              {satellite.includes(selectedId) && <Link className="btn" style={{ textDecoration: 'none' }} to={`/satellite-scars?place=${selectedId}`}>See it from satellite</Link>}
-            </div>
+            </div></div>
             <div style={{ height: 280 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={chart}>

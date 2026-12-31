@@ -504,7 +504,6 @@ function Closing({ goTo, onDashboard }) {
       [
         ['Historical analysis', 'history'],
         ['Road blockage', 'road-blockage'],
-        ['Satellite scars', 'satellite-scars'],
         ['Data & model', 'data-model'],
       ],
     ],

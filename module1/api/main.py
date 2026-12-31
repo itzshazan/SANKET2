@@ -12,7 +12,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from .account import router as account_router
 from .records import router as records_router
 from .routes import router
-from .scars import router as scars_router
 
 app = FastAPI(
     title="SANKET Module 1 - Landslide Early Warning API",
@@ -40,7 +39,6 @@ app.add_middleware(
 
 app.include_router(router)
 app.include_router(records_router)
-app.include_router(scars_router)
 app.include_router(account_router)
 
 

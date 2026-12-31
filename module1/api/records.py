@@ -52,8 +52,6 @@ def _conn() -> Iterator[sqlite3.Connection]:
                     created_by TEXT);
                 CREATE TABLE IF NOT EXISTS incidents (
                     id TEXT PRIMARY KEY, doc TEXT NOT NULL, created_at TEXT NOT NULL);
-                CREATE TABLE IF NOT EXISTS scar_decisions (
-                    scar_id TEXT PRIMARY KEY, decision TEXT NOT NULL, decided_by TEXT, decided_at TEXT NOT NULL);
                 """
             )
             cols = {r[1] for r in con.execute("PRAGMA table_info(field_reports)")}

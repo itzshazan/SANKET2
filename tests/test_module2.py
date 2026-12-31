@@ -142,3 +142,11 @@ def test_page_data_has_no_results_without_a_real_model():
         assert p["before"]["date"] < p["event_date"] < p["after"]["date"]
         assert (p["scars"] is None) == (data["model"] is None)
     assert not (data["model"] or {}).get("quick_test"), "results of the quick test must not be published"
+
+
+def test_page_shows_the_numbers_of_this_model_and_its_misses():
+    data = json.loads((ROOT / "web" / "public" / "module2" / "places.json").read_text(encoding="utf-8"))
+    card = json.loads((ROOT / "module2" / "models" / "scar_model.card.json").read_text(encoding="utf-8"))
+    assert data["model"] == card
+    assert card["test_scars"]["found"] <= card["test_scars"]["real"]
+    assert {"found", "missed"} <= {c["result"] for c in data["checked"]}

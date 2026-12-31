@@ -357,7 +357,7 @@ export default function SatelliteScars({ role, goTo }) {
               <p>Tested on {count(model.training_data.test)} satellite images that were kept out of the training. They come from the Landslide4Sense dataset, which covers slides in Japan, Nepal, Taiwan and Kodagu in Karnataka.</p>
             </header>
             <dl>
-              <div><dt>of the real landslides were found</dt><dd>{pct(model.test_scars.found / model.test_scars.real)}<small>{count(model.test_scars.found)} of {count(model.test_scars.real)}</small></dd></div>
+              <div><dt>of the real landslides were found, at least in part</dt><dd>{pct(model.test_scars.found / model.test_scars.real)}<small>{count(model.test_scars.found)} of {count(model.test_scars.real)}</small></dd></div>
               <div><dt>of its marks were real landslides</dt><dd>{pct(model.test_scars.reported_real / model.test_scars.reported)}<small>{count(model.test_scars.reported_real)} of {count(model.test_scars.reported)}</small></dd></div>
               <div><dt>F1 score, pixel by pixel. The starter model for this dataset gets {model.published_reference.starter_unet_f1.toFixed(2)}, the competition winner {model.published_reference.competition_winner_f1.toFixed(2)}.</dt><dd>{model.test.f1.toFixed(2)}</dd></div>
             </dl>

@@ -8,9 +8,9 @@ four summary values for other parts of SANKET. Shown on the **Satellite Scars** 
 | Part | State |
 |---|---|
 | Real images, ground height, areas that lost their plants, 3D page | Working |
-| Trained scar model (`module2/models/`) | Working. F1 0.59 on 800 test images (precision 0.56, recall 0.62) |
+| Trained scar model (`module2/models/`) | Working. F1 0.59 on 800 test images (precision 0.56, recall 0.62). It touched 60% of the landslides |
 | Scar outlines, confidence, new or already there, GeoJSON | Working |
-| Tried on 8 recorded landslides | Found 4, found 1 partly, missed 2, 1 not confirmed (`CHECKED` in `build_places.py`) |
+| Tried on 9 recorded landslides | Found 4, found 1 partly, missed 3, 1 not confirmed (`CHECKED` in `build_places.py`) |
 | All 105 watched slopes, after the 2026 monsoon against after the 2025 monsoon | Working. New marks on 22 slopes, 6 places to check first |
 | Module 1 using the four summary values | Not connected |
 
@@ -66,4 +66,7 @@ they are a sorting rule, not a measured accuracy. `SEEN` in `scan_hotspots.py` s
 - Clouds hide the ground. A clear image may only come weeks or months after the event.
 - River beds, quarries, roads and bare soil can look like scars. This is worst on red laterite ground (Irshalwadi).
 - One pixel is 10 m, so small slides are missed (Shimla, Taliye).
+- Large ones can be missed too. At Kavalappara (2019) the model left out about 14 hectares of orange soil and marked river banks.
+- The model card first said that 1,122 of 1,691 test landslides were found (66%). That count included marks under 1,000 m²,
+  which the page drops. Counted the way the page works, on the same ONNX file, it is 1,023 (60%).
 - The test score comes from the Landslide4Sense sites (Japan, Nepal, Taiwan, Kodagu), not from North-East India.

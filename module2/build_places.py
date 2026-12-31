@@ -32,7 +32,7 @@ PLACES = [
     ("pettimudi-2020", "Pettimudi", 10.1655, 77.0113, ("2020-01-05", "2020-04-30"), ("2020-11-15", "2021-03-10")),
     ("kotropi-2017", "Kotropi", 31.9113, 76.886, ("2016-09-20", "2017-06-15"), ("2017-09-25", "2017-10-28")),
 ]
-# Every recorded landslide the model was tried on, compared with the two photos by eye on 30 Dec 2026.
+# Every recorded landslide the model was tried on, compared with the two photos by eye on 30 and 31 Dec 2026.
 # Update a line only after running the current model there again. Malin (2014) is older than Sentinel-2.
 CHECKED = [
     ("wayanad-2024", "Chooralmala", "found", "Almost the whole debris flow, in two pieces."),
@@ -41,9 +41,11 @@ CHECKED = [
     ("tupul-2022", "Tupul", "found", "The slide and the ground it buried. Bare railway ground next to it is marked too."),
     ("irshalwadi-2023", "Irshalwadi", "partly", "The upper part of the slide, with low confidence. Bare red soil nearby is wrongly marked."),
     ("aizawl-2024", "Aizawl", "unsure", "A few small marks. We could not match them to the reported slides."),
+    ("kavalappara-2019", "Kavalappara", "missed", "A large slide, about 14 hectares. The model marked river banks instead."),
     ("shimla-2023", "Summer Hill, Shimla", "missed", "A narrow slide between trees and houses."),
     ("taliye-2021", "Taliye", "missed", "Nothing was marked on the slope above the village."),
 ]
+NOT_IN_EVENTS = {"kavalappara-2019": {"state": "Kerala", "date": "2019-08-08"}}       # tried, but not in events.json
 
 
 def picture(scene, path, zoom=2.0, quality=84):
@@ -151,6 +153,7 @@ def build(place, events, session, card, out):
 
 def write_index(path, rows, card, events):
     real = card and not card.get("quick_test")
+    events = {**NOT_IN_EVENTS, **events}
     path.write_text(json.dumps({
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sources": {"images": imagery.SOURCE_LABEL, "height": HEIGHT_SOURCE},

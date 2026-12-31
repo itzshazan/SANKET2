@@ -36,7 +36,8 @@
  "test_f1_with_flips": 0.589,
  "test_scars": {
   "real": 1691,
-  "found": 1122,
+  "found": 1023,
+  "found_means": "touched by a mark of at least 1,000 m2, the smallest mark the page shows",
   "reported": 1523,
   "reported_real": 917
  },

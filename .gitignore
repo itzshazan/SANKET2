@@ -143,5 +143,5 @@ Thumbs.db:encryptable
 *.sqlite
 *.sqlite3
 
-# Module 3 pretrained scene model (237 MB): python -m module3.download_weights
-module3/saved_models/upernet_convnext_tiny_ade20k/
+# Module 3 road model (128 MB): python -m module3.download_weights
+module3/saved_models/

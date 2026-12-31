@@ -253,27 +253,31 @@ def test_incident_create_patch_list():
 from pathlib import Path as _P
 _SAMPLES = _P(__file__).resolve().parent.parent / "web" / "public" / "module3-samples"
 _needs_weights = pytest.mark.skipif(
-    not (_P(__file__).resolve().parent.parent / "module3/saved_models/upernet_convnext_tiny_ade20k/model.safetensors").exists(),
+    not (_P(__file__).resolve().parent.parent / "module3/saved_models/road_model.pt").exists(),
     reason="run python -m module3.download_weights")
+
+
+def _road(client, name):
+    return client.post("/api/v1/module1/road-blockage",
+                       files={"file": (name, (_SAMPLES / name).read_bytes(), "image/jpeg")}).json()
 
 
 @_needs_weights
 def test_road_blockage_model_info_and_validation():
     info = TestClient(app).get("/api/v1/module1/road-blockage/model").json()
     assert info["available"] is True
-    assert "ADE20K" in info["model"]["trained_on"]
-    assert info["validation"]["summary"]["blocked_total"] >= 1
+    assert "RescueNet" in info["model"]["trained_on"]
+    assert info["validation"]["summary"]["blocked_total"] == 72
+    assert info["validation"]["ground"]["blocked_total"] == 8
 
 
 @_needs_weights
-def test_road_blockage_detects_a_real_landslide_and_rejects_non_images():
+def test_road_blockage_reads_drone_photos_and_rejects_non_images():
     client = TestClient(app)
-    r = client.post("/api/v1/module1/road-blockage",
-                    files={"file": ("us30.jpg", (_SAMPLES / "us30.jpg").read_bytes(), "image/jpeg")}).json()
-    assert r["status"] == "ok" and r["blockage_percentage"] >= 10
-    assert r["is_blocked"] and r["overlay"].startswith("data:image/jpeg;base64,")
-    clear = client.post("/api/v1/module1/road-blockage",
-                        files={"file": ("lahaul.jpg", (_SAMPLES / "clear_lahaul.jpg").read_bytes(), "image/jpeg")}).json()
+    blocked = _road(client, "drone_1.jpg")
+    assert blocked["status"] == "ok" and blocked["is_blocked"]
+    assert blocked["overlay"].startswith("data:image/jpeg;base64,")
+    clear = _road(client, "drone_5.jpg")
     assert clear["status"] == "ok" and clear["blockage_percentage"] == 0
     bad = client.post("/api/v1/module1/road-blockage", files={"file": ("x.txt", b"not an image", "text/plain")})
     assert bad.status_code == 400

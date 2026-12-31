@@ -65,18 +65,18 @@ git add -f module1/data/raw/landslide/*.csv module1/data/raw/landslide/*.geojson
 4. **Create Web Service**. When it is live, open `https://<your-service>.onrender.com/api/v1/module1/health`; it
    should answer with JSON. Copy this `https://<your-service>.onrender.com` address for step 2.
 
-**Free plan build command with Road Blockage**
+**Road Blockage on the free plan**
+
+The road model on this branch runs on PyTorch and needs about 680 MB of memory for a photo, more than the
+512 MB of a Free instance. Until a compact version exists, use `pip install -r requirements.txt` as the build
+command. The rest of SANKET works, and the Road Blockage page says the model is not installed.
+On an instance with 2 GB or more, use:
 
 ```bash
-pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt -r requirements-road-onnx.txt && python -m module3.download_weights && python -m module3.export_onnx
+pip install -r requirements.txt -r requirements-road.txt && python -m module3.download_weights
 ```
 
-Render's build job prepares a roughly 60 MB ONNX model from the existing ADE20K weights. The
-running API loads it when the first photo is submitted. Use one worker to keep a single model in
-memory. The Free instance sleeps after 15 minutes idle, so the first request can be slow.
-After deployment, check `/api/v1/module1/road-blockage/model` on Render for
-`"available": true` and `"runtime": "onnx-int8"`. Then sign in to SANKET and analyze one of the
-sample photos on Road Blockage. The compact model has its own validation results.
+The Free instance sleeps after 15 minutes idle, so the first request can be slow.
 
 The free Open-Meteo forecast API has a request quota. SANKET reuses readings for the latest
 completed hour and backs off after a quota response. The quota is counted per IP address, and a

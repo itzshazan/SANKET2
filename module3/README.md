@@ -1,39 +1,34 @@
-# SANKET Module 3: road blockage from a photo
+# SANKET Module 3: road blockage from a drone photo
 
-Upload a photo taken on a road and get how much of the road width is blocked, the severity band
-and what is blocking it (soil and mud, rocks, fallen trees, flood water, barricades, poles).
+Upload a photo taken from above and get the blocked share of the visible road.
 
-## How it works
+## The model
 
-1. **Scene model:** UPerNet + ConvNeXt-Tiny, a pure CNN (no attention layers) trained
-   on **ADE20K**, about 25,000 real photographs labelled pixel by pixel into 150 classes.
-   Weights: [`smp-hub/upernet-convnext-tiny`](https://huggingface.co/smp-hub/upernet-convnext-tiny)
-   (MIT licence), loaded with `segmentation-models-pytorch`. It is not fine-tuned on disaster photos.
-2. **Measurement.** The estimator joins fragments of the same visible road and looks for debris
-   inside its inferred edges. It estimates blockage across a short stretch using the full width
-   in each cross-section. A photo with insufficient evidence for the road width is inconclusive.
+- ConvNeXt-Tiny U-Net by Aakansha: <https://github.com/Aakansha29122006/Sanket-module-3>.
+  The encoder started from ImageNet weights. The whole network was then trained on RescueNet:
+  2,353 labelled drone photos taken after Hurricane Michael (USA, 2018).
+- Three outputs: road, blocked road, and "any blockage?" for the whole photo. When the last score is
+  below the threshold tuned on the validation photos, the answer is 0%.
+- Input is 512 x 512 px. Predictions are averaged over four flips.
+- `road_model.py` is adapted from the author's prediction code.
 
-## Validation on real photos
+## Limits
 
-`python -m module3.validate` runs the model on 14 openly licensed Wikimedia Commons photos in
-`web/public/module3-samples/` (credits in `validation/photos.json`) and writes
-`validation/results.json` or `validation/results-onnx.json`. The Road Blockage tab shows the
-report for the active runtime.
+- **Drone photos only.** It was not trained on photos taken from the ground. On SANKET's ground photos
+  it misses the blocked roads (see `validation/results.json`).
+- **0% does not prove a road is clear.** It misses blocked roads in drone photos too.
+- It learned from one hurricane in one country. It has not been tested on Indian roads or on landslides.
+- It does not say what is blocking the road.
 
-Sample labels check blocked or clear at an estimated 10% cutoff. Field measurements are needed
-to verify the width estimates. Distant roads, sharp bends and gravel surfaces remain difficult.
-
-## Full model setup for local use
+## Setup
 
 ```bash
 pip install -r requirements.txt -r requirements-road.txt   # CPU-only PyTorch
-python -m module3.download_weights       # 237 MB, saved in module3/saved_models/ (git-ignored)
+python -m module3.download_weights                         # 128 MB, saved in module3/saved_models/ (git-ignored)
+python -m module3.validate                                 # checks the sample photos, writes validation/results.json
 ```
 
-On Render Free, the build in the [deployment guide](../DEPLOY.md) exports the same model's
-weights as signed 8-bit ONNX weights. Both runtimes use a 320 px input. The API
-automatically uses the export when present and the Road Blockage page shows the compact model's
-own results. For large uploads, use JPEG. The compact runtime checks one photo at a time.
+Checking one photo uses about 680 MB of memory.
 
-API: `GET /api/v1/module1/road-blockage/model`, `POST /api/v1/module1/road-blockage`
-(multipart field `file`, image up to 10 MB).
+`validation/drone-test.json` holds the score on all 305 RescueNet test photos.
+The RescueNet dataset is CC0: <https://doi.org/10.6084/m9.figshare.22826459.v1>.

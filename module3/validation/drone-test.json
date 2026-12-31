@@ -1,0 +1,10 @@
+{
+  "photos": "RescueNet test set, 305 drone photos not used in training",
+  "measured_on": "2026-12-31",
+  "blocked_total": 72,
+  "blocked_detected": 42,
+  "clear_total": 233,
+  "clear_correct": 223,
+  "accuracy": 0.869,
+  "mean_error": 8.6
+}

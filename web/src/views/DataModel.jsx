@@ -28,7 +28,7 @@ const TABS = [
   ['3D Tactical Globe', 'The same live levels on a 3D satellite globe, with camera presets for the main landslide belts.'],
   ['Historical Analysis', 'Real past disasters replayed on ERA5 rainfall: how early the rule and the model would have warned.'],
   ['Infrastructure', 'Hospitals, schools, roads, bridges and helipads from OpenStreetMap around each district centre.'],
-  ['Road Blockage', 'Upload a road photo: a CNN trained on real photos marks the road and what covers it, and reports how much of the road width is blocked.'],
+  ['Road Blockage', 'Upload a drone photo: a CNN trained on photos taken after a hurricane marks the open and blocked road, and reports how much of the visible road is blocked.'],
   ['Alerts', 'Incident log for officers, plus field reports sent from the Field Officer View.'],
   ['Reports', 'A printable / CSV situation report for one district, built from the live data.'],
   ['Field Officer View', 'Report a crack, slide or blocked road with photo and device GPS. Works offline and sends when back online.'],

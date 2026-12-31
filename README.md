@@ -107,7 +107,7 @@ Open a terminal in the project root directory:
 
 ```bash
 pip install -r requirements-dev.txt          # API + road-photo model + tests
-python -m module3.download_weights           # once: road-photo model, 237 MB
+python -m module3.download_weights           # once: road-photo model, 128 MB
 python -m uvicorn module1.api.main:app --host 0.0.0.0 --port 8000 --reload --timeout-graceful-shutdown 5
 ```
 

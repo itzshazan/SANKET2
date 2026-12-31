@@ -174,7 +174,7 @@ def admin_overview(admin: User = Depends(require_admin)):
         finally:
             con.close()
 
-    from module3 import scene_model
+    from module3 import road_model
     feeds = service.all_districts_live(force=False)
     weather: Dict[str, int] = {}
     districts = feeds.get("districts") or {}
@@ -188,7 +188,7 @@ def admin_overview(admin: User = Depends(require_admin)):
             "districts_updated_at": feeds.get("updated_at"),
             "weather_status": weather,
             "confidence_model_loaded": ml.available(),
-            "road_model_weights": scene_model.weights_present(),
+            "road_model_weights": road_model.weights_present(),
             "copernicus_ndvi_configured": bool(os.getenv("COPERNICUS_CLIENT_ID")),
         },
     }

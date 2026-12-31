@@ -496,3 +496,19 @@ def test_health_answers_get_and_head_for_uptime_monitors():
     assert client.get("/api/v1/module1/health").json()["status"] == "ok"
     head = client.head("/api/v1/module1/health")
     assert head.status_code == 200
+
+
+def test_database_is_closed_after_use_and_errors_undo_the_change():
+    """An unclosed connection stays in memory, which can crash a small server."""
+    import sqlite3
+    from module1.api import records
+    with records._conn() as con:
+        before = con.execute("SELECT COUNT(*) FROM incidents").fetchone()[0]
+    with pytest.raises(sqlite3.ProgrammingError):
+        con.execute("SELECT 1")
+    with pytest.raises(RuntimeError):
+        with records._conn() as con:
+            con.execute("INSERT INTO incidents (id, doc, created_at) VALUES ('undo-me', '{}', 'now')")
+            raise RuntimeError
+    with records._conn() as con:
+        assert con.execute("SELECT COUNT(*) FROM incidents").fetchone()[0] == before

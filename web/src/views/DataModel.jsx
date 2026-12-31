@@ -3,7 +3,7 @@ import { IconActivity, IconInfo } from '../components/icons.jsx';
 import HazardBadge from '../components/HazardBadge.jsx';
 import { HAZARD_META } from '../data/catalog.js';
 import { module1Api } from '../services/module1Api.js';
-import ModelFigures from '../components/ModelFigures.jsx';
+import ModelFigures, { ScarFigures } from '../components/ModelFigures.jsx';
 
 // "Data & Model": what every number comes from, how levels and confidence are decided, how to
 // use the app, and emergency numbers. Replaces the old Settings and Help tabs.
@@ -140,6 +140,10 @@ export default function DataModel({ language }) {
 
       <Section title="Original hourly model evaluation graphs" sub="Click a graph to enlarge it.">
         <ModelFigures />
+      </Section>
+
+      <Section title="Satellite scar model" sub="Finds landslide scars after an event. Click a graph to enlarge it.">
+        <ScarFigures />
       </Section>
 
       <Section title="Rainfall thresholds used for the level">

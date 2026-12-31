@@ -117,3 +117,34 @@ def test_only_district_officers_decide():
 @pytest.mark.real_auth
 def test_scars_need_a_signed_in_user():
     assert client.get(f"{API}/scars").status_code in (401, 503)
+
+
+def test_evaluation_counts_pixels_scars_and_the_curve():
+    evaluate = pytest.importorskip("module2.evaluate", reason="pip install -r requirements-dev.txt")
+    truth = np.zeros((1, 128, 128), bool)
+    truth[0, 10:20, 10:20] = truth[0, 60:70, 60:70] = True      # two real scars of 100 pixels
+    scores = np.full(truth.shape, 0.001)
+    scores[0, 10:20, 10:15] = 0.9                               # half of the first one
+    scores[0, 100:105, 100:110] = 0.3                           # and one false mark
+    c = evaluate.counts(scores > 0.05, truth)
+    assert c == {"tp": 50, "fp": 50, "fn": 150, "tn": 128 * 128 - 250}
+    r = evaluate.rates(**c)
+    assert (r["precision"], r["recall"], r["iou"]) == (0.5, 0.25, 0.2) and r["f1"] == pytest.approx(1 / 3)
+    marks, real = evaluate.scars(scores, truth)
+    assert sorted(marks.tolist()) == [[pytest.approx(0.3), 0], [pytest.approx(0.9), 1]]
+    assert real[:, 1].sum() == 1 and len(real) == 2
+    line = evaluate.curve(scores, truth)
+    at = np.abs(line["cut"] - 0.05).argmin()
+    assert line["precision"][at] == 0.5 and line["recall"][at] == 0.25 and line["tpr"][-1] == line["fpr"][-1] == 1
+
+
+def test_published_scores_match_the_model_card():
+    import json
+    folder = IMAGES.parent / "module2-figures"
+    man = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    card = service.model_info()
+    assert man["test_images"] == 800 and sum(man["pixels"].values()) == 800 * 128 * 128
+    assert all((folder / f["file"]).is_file() for f in man["figures"])
+    for k in ("precision", "recall", "f1", "iou"):
+        assert man["metrics"][k] == pytest.approx(card["test"][k], abs=0.01)
+    assert man["metrics"]["accuracy"] == pytest.approx(man["always_no_accuracy"], abs=0.02)

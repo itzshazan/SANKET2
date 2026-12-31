@@ -103,7 +103,6 @@ function ScarList({ place, check, selected, onSelect, onDecide, saving, error })
 
 function About({ data }) {
   const { model: m, places } = data;
-  const t = m.test_scars;
   const quiet = places.filter((p) => p.quiet_check);
   return (
     <div className="card">
@@ -112,8 +111,8 @@ function About({ data }) {
         <div>
           <p style={{ marginTop: 0 }}>
             A U-Net++ network trained on {m.training_data.train.toLocaleString('en-IN')} labelled Sentinel-2 images ({m.training_data.name}).
-            On {m.training_data.test} test images it found {pct(t.found / t.real)} of the real scars, and {pct(t.reported_real / t.reported)} of
-            its marks were real. Pixel F1 score: {m.test.f1.toFixed(2)}.
+            On {m.training_data.test} test images it found {pct(m.test.recall)} of the landslide ground, and {pct(m.test.precision)} of the ground
+            it marked was real. F1 score: {m.test.f1.toFixed(2)}.
           </p>
           <p>SANKET keeps a mark only if the ground also lost its plants, which removes many river banks and bare fields.</p>
           {quiet.length > 0 && <p>

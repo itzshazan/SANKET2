@@ -51,6 +51,8 @@ export default function Reports({ selection, selectDistrict }) {
     const govH = d.hotspots.find((h) => h.id === d.governing_hotspot) || d.hotspots[0];
     const hist = govH?.landslide_history;
     if (hist?.status === 'live') rows.push([`Recorded landslides within ${hist.radius_km} km of ${govH.id}`, hist.count, Object.entries(hist.by_source || {}).map(([k, n]) => `${k}: ${n}`).join('; ')]);
+    const sat = govH?.satellite_scars;
+    if (sat?.count) rows.push([`Confirmed satellite scars within ${sat.radius_km} km of ${govH.id}`, `${sat.count} (${sat.area_ha} ha)`, 'Sentinel-2, confirmed by an officer']);
     d.hotspots.forEach((h) => rows.push([`Hotspot ${h.id}`, `${h.level} ${h.ratio ?? ''}x; slope ${h.terrain?.slope_deg ?? ''} deg; NDVI ${h.vegetation?.ndvi ?? 'n/a'}`, `${h.lat},${h.lon}`]));
     if (infra?.status && infra.status !== 'unavailable') {
       Object.entries(infra.by_category || {}).forEach(([k, v]) => rows.push([`OSM ${k} within ${infra.radius_km} km`, v, 'OpenStreetMap Overpass']));
@@ -110,9 +112,14 @@ export default function Reports({ selection, selectDistrict }) {
               {(() => {
                 const gov = d.hotspots.find((h) => h.id === d.governing_hotspot) || d.hotspots[0];
                 const hist = gov?.landslide_history;
+                const sat = gov?.satellite_scars;
                 return (
-                  <tr><td>Past landslides within {hist?.radius_km ?? 10} km</td>
-                    <td>{hist?.status === 'live' ? `${hist.count}${hist.latest_year ? ` (latest ${hist.latest_year})` : ''}` : '—'}</td></tr>
+                  <>
+                    <tr><td>Past landslides within {hist?.radius_km ?? 10} km</td>
+                      <td>{hist?.status === 'live' ? `${hist.count}${hist.latest_year ? ` (latest ${hist.latest_year})` : ''}` : '—'}</td></tr>
+                    {sat?.count > 0 && <tr><td>Confirmed satellite scars within {sat.radius_km} km</td>
+                      <td>{sat.count}, {fmt(sat.area_ha, 1, ' ha')} ({sat.events.join(', ')})</td></tr>}
+                  </>
                 );
               })()}
             </tbody>

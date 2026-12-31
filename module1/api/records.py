@@ -10,9 +10,10 @@ import os
 import sqlite3
 import threading
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterator, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -31,25 +32,36 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _conn() -> sqlite3.Connection:
+@contextmanager
+def _conn() -> Iterator[sqlite3.Connection]:
+    """Open the database, save the changes (or undo them after an error) and always close it.
+
+    An open connection keeps about 0.15 MB until Python cleans up, which matters on a 512 MB server.
+    """
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(DB_PATH, timeout=10)
-    con.row_factory = sqlite3.Row
-    con.executescript(
-        """
-        CREATE TABLE IF NOT EXISTS field_reports (
-            id TEXT PRIMARY KEY, location TEXT NOT NULL, type TEXT NOT NULL,
-            description TEXT, gps TEXT, has_photo INTEGER DEFAULT 0,
-            status TEXT DEFAULT 'Submitted', submitted_at TEXT NOT NULL, created_at TEXT NOT NULL,
-            created_by TEXT);
-        CREATE TABLE IF NOT EXISTS incidents (
-            id TEXT PRIMARY KEY, doc TEXT NOT NULL, created_at TEXT NOT NULL);
-        """
-    )
-    cols = {r[1] for r in con.execute("PRAGMA table_info(field_reports)")}
-    if "created_by" not in cols:                       # databases created before sign-in existed
-        con.execute("ALTER TABLE field_reports ADD COLUMN created_by TEXT")
-    return con
+    try:
+        with con:
+            con.row_factory = sqlite3.Row
+            con.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS field_reports (
+                    id TEXT PRIMARY KEY, location TEXT NOT NULL, type TEXT NOT NULL,
+                    description TEXT, gps TEXT, has_photo INTEGER DEFAULT 0,
+                    status TEXT DEFAULT 'Submitted', submitted_at TEXT NOT NULL, created_at TEXT NOT NULL,
+                    created_by TEXT);
+                CREATE TABLE IF NOT EXISTS incidents (
+                    id TEXT PRIMARY KEY, doc TEXT NOT NULL, created_at TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS scar_decisions (
+                    scar_id TEXT PRIMARY KEY, decision TEXT NOT NULL, decided_by TEXT, decided_at TEXT NOT NULL);
+                """
+            )
+            cols = {r[1] for r in con.execute("PRAGMA table_info(field_reports)")}
+            if "created_by" not in cols:                       # databases created before sign-in existed
+                con.execute("ALTER TABLE field_reports ADD COLUMN created_by TEXT")
+            yield con
+    finally:
+        con.close()
 
 
 class FieldReportIn(BaseModel):

@@ -3,7 +3,7 @@
 | Part | Where | Folder |
 |---|---|---|
 | Website (React) | **Vercel** | `web/` |
-| API (FastAPI) | **Render** | project root (`module1/`, `module3/`) |
+| API (FastAPI) | **Render** | project root (`module1/`, `module2/`, `module3/`) |
 | Accounts | **Supabase** | already set up, see `supabase/README.md` |
 
 Do the steps in order: the website needs the API's address, and the API needs the website's address.

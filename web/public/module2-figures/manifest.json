@@ -1,0 +1,69 @@
+{
+ "generated_at": "2026-12-31T01:45:51+00:00",
+ "test_images": 800,
+ "cut_off": 0.05,
+ "landslide_share": 0.0189,
+ "always_no_accuracy": 0.9811,
+ "pixels": {
+  "tp": 154517,
+  "fp": 121636,
+  "fn": 93014,
+  "tn": 12738033
+ },
+ "metrics": {
+  "accuracy": 0.9836,
+  "precision": 0.5595,
+  "recall": 0.6242,
+  "f1": 0.5901,
+  "iou": 0.4186,
+  "roc_auc": 0.9726
+ },
+ "scars": {
+  "real": 1691,
+  "found": 1023,
+  "reported": 1518,
+  "reported_real": 913
+ },
+ "figures": [
+  {
+   "file": "01_training.png",
+   "title": "Training curve",
+   "text": "Made during training. The loss keeps falling, but the validation F1 jumps up and down and is best at epoch 25 of 40. The model card reports that best value (0.594)."
+  },
+  {
+   "file": "02_confusion_matrix.png",
+   "title": "Confusion matrix",
+   "text": "One pixel is 10 x 10 m. The model marks 62% of the real landslide ground, and 56% of what it marks is real. Only 1.9% of the ground is landslide, so always saying 'no landslide' would score 98.1% accuracy. That is why F1 matters more than accuracy here."
+  },
+  {
+   "file": "03_roc_curve.png",
+   "title": "ROC curve",
+   "text": "A line close to the top left corner is good. It looks very strong partly because most ground is easy to call 'no landslide'. The precision-recall graph is the stricter test."
+  },
+  {
+   "file": "04_precision_recall.png",
+   "title": "Precision and recall",
+   "text": "Finding more landslide ground means more false marks. The dot shows the balance the model uses now."
+  },
+  {
+   "file": "05_cut_off.png",
+   "title": "Choice of cut-off",
+   "text": "F1 is 0.590 at the cut-off used. The best possible on this test set is 0.591, at 0.09. The cut-off comes from the model card and was not changed after seeing this test."
+  },
+  {
+   "file": "06_score_check.png",
+   "title": "How far to trust a score",
+   "text": "Each bar groups marks with a similar score. A mark counts as real when at least a quarter of it is labelled landslide. Higher scores are right more often."
+  },
+  {
+   "file": "07_scar_size.png",
+   "title": "Scars found by size",
+   "text": "A scar counts as found when a mark touches it. Scars smaller than 1,000 m² are left out, because the model does not report them."
+  },
+  {
+   "file": "08_examples.jpg",
+   "title": "Good, middle and weak example",
+   "text": "Chosen by rule, not by hand: test images with at least 1 ha of landslide, at the 90th, 50th and 10th percentile of F1."
+  }
+ ]
+}

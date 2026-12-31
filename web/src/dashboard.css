@@ -290,6 +290,44 @@
 .road-sample img { display: block; width: 80px; height: 60px; object-fit: cover; }
 .road-sample:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
 
+/* Satellite scars */
+.scar-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(122px, 1fr)); gap: 10px; }
+.scar-places button { padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); color: var(--text-primary); text-align: left; cursor: pointer; transition: border-color var(--transition); }
+.scar-places button:hover { border-color: var(--accent); }
+.scar-places button[aria-pressed=true] { border-color: var(--accent); background: var(--mist); box-shadow: 0 0 0 1px var(--accent); }
+.scar-places img { display: block; width: 100%; height: 62px; object-fit: cover; }
+.scar-places span { display: flex; justify-content: space-between; gap: 6px; padding: 8px 11px; font: 450 13px var(--font-display); }
+.scar-places b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scar-image-card { display: flex; flex-direction: column; gap: 12px; }
+.scar-image { position: relative; margin: 0; aspect-ratio: 1; overflow: hidden; border-radius: 14px; background: var(--surface-2); }
+.scar-image img, .scar-image svg, .scar-after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scar-after { clip-path: inset(0 0 0 var(--split)); }
+.scar-image::after { content: ''; position: absolute; inset-block: 0; left: var(--split); width: 2px; margin-left: -1px; background: white; box-shadow: 0 0 5px #052e1680; pointer-events: none; }
+.scar { fill: transparent; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: pointer; }
+.scar.waiting { stroke: #ffd21f; }
+.scar.confirmed { stroke: #ff3b30; fill: #ff3b3040; }
+.scar.rejected { stroke: white; stroke-dasharray: 4 3; }
+.scar.selected { stroke-width: 3.5; fill: #ffffff59; }
+.scar-date { position: absolute; top: 10px; left: 10px; padding: 5px 11px; border-radius: 20px; background: #052e16d9; color: white; font: 500 12px var(--font-display); pointer-events: none; }
+.scar-date.after { left: auto; right: 10px; }
+.scar-image-card input[type=range] { width: 100%; accent-color: var(--accent); cursor: ew-resize; }
+.scar-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-muted); }
+.scar-legend span { display: flex; align-items: center; gap: 6px; }
+.scar-legend i { width: 13px; height: 13px; border: 2px solid #d9a900; border-radius: 4px; }
+.scar-legend i.confirmed { border-color: #ff3b30; background: #ff3b3040; }
+.scar-legend i.rejected { border: 2px dashed var(--text-dim); }
+.scar-scale { margin-left: auto; }
+.scar-total { font: 650 40px/1 var(--font-display); letter-spacing: -.04em; }
+.scar-list { list-style: none; margin: 0; padding: 0; max-height: 390px; overflow-y: auto; }
+.scar-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 11px 10px; border-top: 1px solid var(--border-muted); }
+.scar-list li.selected { background: var(--surface-2); border-radius: 12px; }
+.scar-name { flex: 1 1 190px; display: grid; gap: 2px; min-width: 0; padding: 0; border: 0; background: none; color: var(--text-primary); text-align: left; cursor: pointer; font: 450 12.5px var(--font-sans); overflow-wrap: anywhere; }
+.scar-name b { font: 600 14.5px var(--font-display); }
+.scar-name span { color: var(--text-muted); }
+.scar-actions { display: flex; gap: 6px; }
+@media (max-width: 900px) { .scar-list { max-height: none; } }
+.scar-actions .btn[aria-pressed=true] { background: var(--mist); border-color: var(--accent); }
+
 /* Maps */
 .map-options, .map-options label { display: flex; align-items: center; gap: 7px; }
 .map-options { flex-wrap: wrap; gap: 18px; font: 500 14px var(--font-display); }

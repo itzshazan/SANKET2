@@ -13,6 +13,7 @@ from ..ingestion.osm import osm_service
 from ..ml import predict as ml
 from ..monitoring import analytics, hotspots, service
 from ..sources import ifs_open_data, openmeteo, sentinel2
+from . import scars
 from .auth import current_user
 from module3 import service as road_blockage
 
@@ -79,6 +80,7 @@ def data_sources():
         "infrastructure": {"source": "OpenStreetMap Overpass", "key_needed": False,
                            "fallback": "last real Overpass response, flagged stale"},
         "landslide_inventory": {"source": "file import (module1/data/raw/landslide/)", **service.inventory.summary()},
+        "satellite_scars": {"source": "Module 2: scar model on Sentinel-2 images, checked by an officer", **scars.summary()},
         "hotspots": {"source": "GSI susceptibility file import, else Copernicus DEM steep-terrain proxy"},
         "nasa_earthdata_token_present": nasa,
         "nasa_note": "NASA GPM IMERG is not used for live rain: its point time-series service returned 503 when tested.",
@@ -103,7 +105,7 @@ def districts_live(force_refresh: bool = Query(False)):
 def district_detail(district_id: str):
     if district_id not in service.registry():
         raise HTTPException(status_code=404, detail="Unknown district")
-    return service.assess_district(district_id, detail=True)
+    return scars.add_to_district(service.assess_district(district_id, detail=True))
 
 
 @router.get("/dashboard-summary")

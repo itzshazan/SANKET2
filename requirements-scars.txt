@@ -1,0 +1,5 @@
+# Module 2: only needed on the computer that analyses new places (python -m module2.analyze).
+# The website and the API show saved results and do not need these.
+-r requirements.txt
+onnxruntime>=1.20
+tifffile>=2024.1

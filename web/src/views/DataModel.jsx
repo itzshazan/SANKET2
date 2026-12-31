@@ -29,6 +29,7 @@ const TABS = [
   ['Historical Analysis', 'Real past disasters replayed on ERA5 rainfall: how early the rule and the model would have warned.'],
   ['Infrastructure', 'Hospitals, schools, roads, bridges and helipads from OpenStreetMap around each district centre.'],
   ['Road Blockage', 'Upload a road photo: a CNN trained on real photos marks the road and what covers it, and reports how much of the road width is blocked.'],
+  ['Satellite Scars', 'Satellite images from before and after past landslides. A trained model marks possible scars and an officer confirms or rejects each one.'],
   ['Alerts', 'Incident log for officers, plus field reports sent from the Field Officer View.'],
   ['Reports', 'A printable / CSV situation report for one district, built from the live data.'],
   ['Field Officer View', 'Report a crack, slide or blocked road with photo and device GPS. Works offline and sends when back online.'],
@@ -94,6 +95,7 @@ export default function DataModel({ language }) {
             <Row name="Monitoring hotspots">{sources.hotspots.source}</Row>
             <Row name="Landslide records">{!sources.landslide_inventory.loaded ? 'Not loaded' : Object.entries(sources.landslide_inventory.records_by_source || {})
               .map(([k, n]) => <div key={k}>{k.replace(/\.csv$/, '').replace(/_/g, ' ')}: <b>{n.toLocaleString()}</b></div>)}</Row>
+            {sources.satellite_scars && <Row name="Satellite scars">{sources.satellite_scars.source}<br />{sources.satellite_scars.places} past landslides checked, {sources.satellite_scars.marked} marks, {sources.satellite_scars.confirmed} confirmed</Row>}
           </div>
         )}
       </Section>

@@ -23,6 +23,7 @@ export const ROUTES = [
   { id: 'history',       path: '/history',       label: 'Historical Analysis', title: 'Historical Analysis', roles: [DISTRICT] },
   { id: 'infra',         path: '/infra',         label: 'Infrastructure',      title: 'Infrastructure',      roles: [DISTRICT], district: true },
   { id: 'road-blockage', path: '/road-blockage', label: 'Road Blockage',       title: 'Road Blockage',       roles: ALL },
+  { id: 'satellite-scars', path: '/satellite-scars', label: 'Satellite Scars', title: 'Satellite Scars',     roles: [DISTRICT] },
   { id: 'alerts',        path: '/alerts',        label: 'Alerts',              title: 'Alerts',              roles: ALL },
   { id: 'reports',       path: '/reports',       label: 'Reports',             title: 'Reports',             roles: [DISTRICT], district: true },
   { id: 'data-model',    path: '/data-model',    label: 'Data & Model',        title: 'Data & Model',        roles: ALL },

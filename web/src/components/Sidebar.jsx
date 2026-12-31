@@ -4,7 +4,7 @@ import Brand from './Brand.jsx';
 import { canAccess, getRoute, pathFor } from '../routes.js';
 import {
   IconGrid, IconMonitor, IconBell, IconHistory, IconUser, IconLock,
-  IconBuilding, IconFileText, IconInfo, IconGlobe, IconRoad
+  IconBuilding, IconFileText, IconInfo, IconGlobe, IconRoad, IconSatellite
 } from './icons.jsx';
 
 const ICONS = {
@@ -19,10 +19,11 @@ const ICONS = {
   reports: IconFileText,
   'data-model': IconInfo,
   'road-blockage': IconRoad,
+  'satellite-scars': IconSatellite,
 };
 
 const GROUPS = [
-  ['Monitoring', ['overview', 'monitor', 'tactical-3d', 'history']],
+  ['Monitoring', ['overview', 'monitor', 'tactical-3d', 'satellite-scars', 'history']],
   ['Operations', ['infra', 'road-blockage', 'alerts', 'field-officer']],
   ['Resources', ['reports', 'data-model', 'admin']],
 ];

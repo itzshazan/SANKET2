@@ -21,6 +21,7 @@ const VIEWS = {
   'data-model': lazy(() => import('./views/DataModel.jsx')),
   admin: lazy(() => import('./views/admin/AdminDashboard.jsx')),
   'road-blockage': lazy(() => import('./views/RoadBlockage.jsx')),
+  'satellite-scars': lazy(() => import('./views/SatelliteScars.jsx')),
 };
 
 function useStoredState(key, initial) {
